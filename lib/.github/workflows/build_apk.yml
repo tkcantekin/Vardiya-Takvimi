@@ -1,0 +1,50 @@
+name: Flutter APK Olustur
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodu Cek
+        uses: actions/checkout@v4
+
+      - name: Java 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Flutter Kur
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Android Altyapisini Olustur (Yoksa)
+        run: |
+          if [ ! -d "android" ]; then
+            cp pubspec.yaml pubspec.yaml.bak
+            cp -r lib lib.bak
+            flutter create --platforms=android --org com.vardiya.takvim --project-name vardiya_takvimi .
+            rm -rf lib
+            mv lib.bak lib
+            mv pubspec.yaml.bak pubspec.yaml
+            sed -i 's/android:label="vardiya_takvimi"/android:label="Vardiya Takvimi"/' android/app/src/main/AndroidManifest.xml
+          fi
+
+      - name: Paketleri Yukle
+        run: flutter pub get
+
+      - name: Release APK Derle
+        run: flutter build apk --release
+
+      - name: APK Dosyasini Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vardiya-Takvimi-APK
+          path: build/app/outputs/apk/release/app-release.apk
