@@ -8,8 +8,21 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
+    systemNavigationBarColor: Color(0xFF080D16),
+    systemNavigationBarIconBrightness: Brightness.light,
   ));
   runApp(const VardiyaApp());
+}
+
+// Havacılık Kokpit / Gece Uçuşu Renk Paleti
+class CockpitColors {
+  static const Color bg = Color(0xFF080D16);
+  static const Color surface = Color(0xFF101826);
+  static const Color surfaceLight = Color(0xFF172236);
+  static const Color border = Color(0xFF1E2D45);
+  static const Color skyAccent = Color(0xFF38BDF8);
+  static const Color textPrimary = Color(0xFFF1F5F9);
+  static const Color textMuted = Color(0xFF94A3B8);
 }
 
 enum ShiftType {
@@ -33,6 +46,19 @@ extension ShiftTypeExt on ShiftType {
     }
   }
 
+  String get aviationCode {
+    switch (this) {
+      case ShiftType.sabah:
+        return 'AM OPS';
+      case ShiftType.aksam:
+        return 'PM OPS';
+      case ShiftType.gece:
+        return 'NIGHT OPS';
+      case ShiftType.izin:
+        return 'OFF DUTY';
+    }
+  }
+
   String get defaultTimeRange {
     switch (this) {
       case ShiftType.sabah:
@@ -42,33 +68,40 @@ extension ShiftTypeExt on ShiftType {
       case ShiftType.gece:
         return '00:00 - 08:00';
       case ShiftType.izin:
-        return 'İzinli Gün';
+        return 'Dinlenme / İstirahat';
     }
   }
 
-  Color get bgColor {
+  IconData get icon {
     switch (this) {
       case ShiftType.sabah:
-        return const Color(0xFFE7C443);
+        return Icons.wb_twilight_rounded;
       case ShiftType.aksam:
-        return const Color(0xFFE36B14);
+        return Icons.flight_takeoff_rounded;
       case ShiftType.gece:
-        return const Color(0xFF1D76D2);
+        return Icons.nights_stay_rounded;
       case ShiftType.izin:
-        return const Color(0xFF42B2BA);
+        return Icons.airplanemode_inactive_rounded;
     }
   }
 
-  Color get textColor {
+  // Canlı vurgu rengi
+  Color get accentColor {
     switch (this) {
       case ShiftType.sabah:
-        return const Color(0xFF1A1A1A);
+        return const Color(0xFFFBBF24); // Amber Gold
       case ShiftType.aksam:
+        return const Color(0xFFFB923C); // Sunset Orange
       case ShiftType.gece:
+        return const Color(0xFF60A5FA); // Night Sky Blue
       case ShiftType.izin:
-        return Colors.white;
+        return const Color(0xFF2DD4BF); // Radar Teal
     }
   }
+
+  // Yarı saydam cam kapsül arka planı
+  Color get pillBg => accentColor.withAlpha(36);
+  Color get pillBorder => accentColor.withAlpha(115);
 
   String get keyName => name;
 
@@ -90,13 +123,12 @@ class VardiyaApp extends StatelessWidget {
       title: 'Vardiya Takvimi',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0A0A0C),
+        scaffoldBackgroundColor: CockpitColors.bg,
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF1D76D2),
-          secondary: Color(0xFFE7C443),
-          surface: Color(0xFF16161A),
+          primary: CockpitColors.skyAccent,
+          secondary: Color(0xFFFBBF24),
+          surface: CockpitColors.surface,
         ),
-        dialogBackgroundColor: const Color(0xFF1C1C21),
       ),
       home: const HomeShell(),
     );
@@ -126,14 +158,29 @@ class _HomeShellState extends State<HomeShell> {
     'Aralık',
   ];
 
+  static const List<String> _monthsShort = [
+    'Oca',
+    'Şub',
+    'Mar',
+    'Nis',
+    'May',
+    'Haz',
+    'Tem',
+    'Ağu',
+    'Eyl',
+    'Eki',
+    'Kas',
+    'Ara',
+  ];
+
   static const List<String> _weekDaysShort = [
-    'P',
-    'S',
-    'Ç',
-    'P',
-    'C',
-    'C',
-    'P',
+    'Pzt',
+    'Sal',
+    'Çar',
+    'Per',
+    'Cum',
+    'Cmt',
+    'Paz',
   ];
 
   // 8 günlük çalışma döngüsü: 2 Sabah, 2 Akşam, 2 Gece, 2 İzin
@@ -149,9 +196,10 @@ class _HomeShellState extends State<HomeShell> {
   ];
 
   int _selectedTab = 0;
-  DateTime _currentMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
+  DateTime _currentMonth =
+      DateTime(DateTime.now().year, DateTime.now().month, 1);
 
-  // Ekran görüntüsündeki 4 Aralık 2026 = Sabah 1. gün referansı
+  // 4 Aralık 2026 = Sabah 1. gün referansı
   DateTime _anchorDate = DateTime(2026, 12, 4);
 
   Map<String, String> _overrides = {};
@@ -160,7 +208,7 @@ class _HomeShellState extends State<HomeShell> {
   int _dailyShiftHours = 8;
 
   bool _isPaintMode = false;
-  ShiftType? _paintShift; // null => Otomatiğe döndür
+  ShiftType? _paintShift;
   bool _isLoading = true;
 
   @override
@@ -244,6 +292,133 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
+  // Direkt Yıl ve Ay Seçici
+  Future<void> _openMonthYearPicker() async {
+    int pickedYear = _currentMonth.year;
+    final now = DateTime.now();
+
+    await showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              backgroundColor: CockpitColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: CockpitColors.border),
+              ),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.chevron_left_rounded,
+                        color: CockpitColors.textPrimary),
+                    onPressed: () => setDialogState(() => pickedYear--),
+                  ),
+                  Row(
+                    children: [
+                      const Icon(Icons.flight_rounded,
+                          size: 18, color: CockpitColors.skyAccent),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$pickedYear',
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: CockpitColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right_rounded,
+                        color: CockpitColors.textPrimary),
+                    onPressed: () => setDialogState(() => pickedYear++),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: 300,
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  itemCount: 12,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 2.1,
+                  ),
+                  itemBuilder: (_, idx) {
+                    final m = idx + 1;
+                    final isSelected = pickedYear == _currentMonth.year &&
+                        m == _currentMonth.month;
+                    final isCurrentRealMonth =
+                        pickedYear == now.year && m == now.month;
+
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        setState(() {
+                          _currentMonth = DateTime(pickedYear, m, 1);
+                        });
+                        Navigator.pop(ctx);
+                      },
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? CockpitColors.skyAccent.withAlpha(45)
+                              : CockpitColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isSelected
+                                ? CockpitColors.skyAccent
+                                : (isCurrentRealMonth
+                                    ? Colors.white30
+                                    : CockpitColors.border),
+                          ),
+                        ),
+                        child: Text(
+                          _monthsShort[idx],
+                          style: TextStyle(
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.w500,
+                            color: isSelected
+                                ? CockpitColors.skyAccent
+                                : CockpitColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      _currentMonth = DateTime(now.year, now.month, 1);
+                    });
+                    Navigator.pop(ctx);
+                  },
+                  child: const Text('Bugüne Git',
+                      style: TextStyle(color: CockpitColors.skyAccent)),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Kapat',
+                      style: TextStyle(color: CockpitColors.textMuted)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _onDayTap(DateTime date) async {
     final key = _dateKey(date);
 
@@ -273,9 +448,9 @@ class _HomeShellState extends State<HomeShell> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF18181D),
+      backgroundColor: CockpitColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -284,7 +459,7 @@ class _HomeShellState extends State<HomeShell> {
               padding: EdgeInsets.only(
                 left: 20,
                 right: 20,
-                top: 16,
+                top: 14,
                 bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
               ),
               child: SingleChildScrollView(
@@ -302,45 +477,61 @@ class _HomeShellState extends State<HomeShell> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '${date.day} ${_monthsTr[date.month - 1]} ${date.year}',
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${date.day} ${_monthsTr[date.month - 1]} ${date.year}',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: CockpitColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${selectedShift.aviationCode} • ${selectedShift.defaultTimeRange}',
+                              style: const TextStyle(
+                                  color: CockpitColors.textMuted, fontSize: 12),
+                            ),
+                          ],
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
+                              horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: selectedShift.bgColor,
-                            borderRadius: BorderRadius.circular(8),
+                            color: selectedShift.pillBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: selectedShift.pillBorder),
                           ),
-                          child: Text(
-                            selectedShift.label,
-                            style: TextStyle(
-                              color: selectedShift.textColor,
-                              fontWeight: FontWeight.bold,
-                            ),
+                          child: Row(
+                            children: [
+                              Icon(selectedShift.icon,
+                                  size: 16, color: selectedShift.accentColor),
+                              const SizedBox(width: 6),
+                              Text(
+                                selectedShift.label,
+                                style: TextStyle(
+                                  color: selectedShift.accentColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Saat: ${selectedShift.defaultTimeRange}',
-                      style: const TextStyle(color: Colors.white60, fontSize: 13),
-                    ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 18),
                     const Text(
-                      'Vardiyayı Değiştir (Bu Güne Özel)',
+                      'Vardiyayı Değiştir',
                       style: TextStyle(
-                          color: Colors.white70, fontWeight: FontWeight.w600),
+                          color: CockpitColors.textMuted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 10),
                     Wrap(
@@ -352,10 +543,16 @@ class _HomeShellState extends State<HomeShell> {
                           return ChoiceChip(
                             label: Text(s.label),
                             selected: active,
-                            selectedColor: s.bgColor,
-                            backgroundColor: const Color(0xFF25252C),
+                            selectedColor: s.pillBg,
+                            backgroundColor: CockpitColors.surfaceLight,
+                            side: BorderSide(
+                              color:
+                                  active ? s.accentColor : CockpitColors.border,
+                            ),
                             labelStyle: TextStyle(
-                              color: active ? s.textColor : Colors.white,
+                              color: active
+                                  ? s.accentColor
+                                  : CockpitColors.textPrimary,
                               fontWeight: FontWeight.w600,
                             ),
                             onSelected: (_) {
@@ -370,9 +567,18 @@ class _HomeShellState extends State<HomeShell> {
                           label: Text(
                               'Otomatik (${_autoShiftForDate(date).label})'),
                           selected: useAuto,
-                          selectedColor: Colors.white24,
-                          backgroundColor: const Color(0xFF25252C),
-                          labelStyle: const TextStyle(color: Colors.white),
+                          selectedColor: CockpitColors.skyAccent.withAlpha(35),
+                          backgroundColor: CockpitColors.surfaceLight,
+                          side: BorderSide(
+                            color: useAuto
+                                ? CockpitColors.skyAccent
+                                : CockpitColors.border,
+                          ),
+                          labelStyle: TextStyle(
+                            color: useAuto
+                                ? CockpitColors.skyAccent
+                                : CockpitColors.textPrimary,
+                          ),
                           onSelected: (_) {
                             setSheetState(() {
                               useAuto = true;
@@ -385,15 +591,24 @@ class _HomeShellState extends State<HomeShell> {
                     const SizedBox(height: 16),
                     TextField(
                       controller: noteController,
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: CockpitColors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: 'Gün Notu (örn: geylan)',
-                        labelStyle: const TextStyle(color: Colors.white60),
+                        labelText: 'Uçuş / Gün Notu',
+                        hintText: 'Örn: geylan, T/O, sağlık kontrolü...',
+                        hintStyle: const TextStyle(color: Colors.white24),
+                        labelStyle:
+                            const TextStyle(color: CockpitColors.textMuted),
                         filled: true,
-                        fillColor: const Color(0xFF24242B),
+                        fillColor: CockpitColors.surfaceLight,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                          borderSide:
+                              const BorderSide(color: CockpitColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide:
+                              const BorderSide(color: CockpitColors.border),
                         ),
                       ),
                     ),
@@ -402,17 +617,24 @@ class _HomeShellState extends State<HomeShell> {
                       controller: overtimeController,
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
-                      style: const TextStyle(color: Colors.white),
+                      style: const TextStyle(color: CockpitColors.textPrimary),
                       decoration: InputDecoration(
-                        labelText: 'Fazla Mesai (Saat)',
-                        hintText: 'Örn: 2 veya 4.5',
-                        hintStyle: const TextStyle(color: Colors.white30),
-                        labelStyle: const TextStyle(color: Colors.white60),
+                        labelText: 'Ekstra / Fazla Mesai (Saat)',
+                        hintText: 'Örn: 2 veya 3.5',
+                        hintStyle: const TextStyle(color: Colors.white24),
+                        labelStyle:
+                            const TextStyle(color: CockpitColors.textMuted),
                         filled: true,
-                        fillColor: const Color(0xFF24242B),
+                        fillColor: CockpitColors.surfaceLight,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
+                          borderSide:
+                              const BorderSide(color: CockpitColors.border),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide:
+                              const BorderSide(color: CockpitColors.border),
                         ),
                       ),
                     ),
@@ -422,8 +644,8 @@ class _HomeShellState extends State<HomeShell> {
                       height: 48,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF1D76D2),
-                          foregroundColor: Colors.white,
+                          backgroundColor: CockpitColors.skyAccent,
+                          foregroundColor: CockpitColors.bg,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -481,12 +703,17 @@ class _HomeShellState extends State<HomeShell> {
         return StatefulBuilder(
           builder: (ctx, setDialogState) {
             final results = _notes.entries
-                .where((e) =>
-                    e.value.toLowerCase().contains(query.toLowerCase()))
+                .where(
+                    (e) => e.value.toLowerCase().contains(query.toLowerCase()))
                 .toList()
               ..sort((a, b) => a.key.compareTo(b.key));
 
             return AlertDialog(
+              backgroundColor: CockpitColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: CockpitColors.border),
+              ),
               title: const Text('Notlarda Ara'),
               content: SizedBox(
                 width: double.maxFinite,
@@ -495,9 +722,15 @@ class _HomeShellState extends State<HomeShell> {
                   children: [
                     TextField(
                       autofocus: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Not kelimesi yazın...',
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: const Icon(Icons.search),
+                        filled: true,
+                        fillColor: CockpitColors.surfaceLight,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                       onChanged: (val) => setDialogState(() => query = val),
                     ),
@@ -506,7 +739,7 @@ class _HomeShellState extends State<HomeShell> {
                       const Padding(
                         padding: EdgeInsets.all(12),
                         child: Text('Kayıtlı not bulunamadı.',
-                            style: TextStyle(color: Colors.white54)),
+                            style: TextStyle(color: CockpitColors.textMuted)),
                       )
                     else
                       SizedBox(
@@ -522,7 +755,8 @@ class _HomeShellState extends State<HomeShell> {
                               title: Text(item.value),
                               subtitle: Text(
                                 '${date.day} ${_monthsTr[date.month - 1]} ${date.year} • ${shift.label}',
-                                style: const TextStyle(color: Colors.white60),
+                                style: const TextStyle(
+                                    color: CockpitColors.textMuted),
                               ),
                               onTap: () {
                                 setState(() {
@@ -542,7 +776,8 @@ class _HomeShellState extends State<HomeShell> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Kapat'),
+                  child: const Text('Kapat',
+                      style: TextStyle(color: CockpitColors.skyAccent)),
                 ),
               ],
             );
@@ -556,12 +791,15 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Center(
+          child: CircularProgressIndicator(color: CockpitColors.skyAccent),
+        ),
       );
     }
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: IndexedStack(
           index: _selectedTab,
           children: [
@@ -572,39 +810,33 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
       ),
-      floatingActionButton: _selectedTab == 0
-          ? FloatingActionButton(
-              onPressed: () {
-                setState(() {
-                  _isPaintMode = !_isPaintMode;
-                  if (_isPaintMode && _paintShift == null) {
-                    _paintShift = ShiftType.sabah;
-                  }
-                });
-              },
-              backgroundColor:
-                  _isPaintMode ? const Color(0xFF1D76D2) : Colors.white,
-              foregroundColor: _isPaintMode ? Colors.white : Colors.black,
-              shape: const CircleBorder(),
-              child: Icon(_isPaintMode ? Icons.check : Icons.edit),
-            )
-          : null,
-      bottomNavigationBar: Container(
-        margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-        decoration: BoxDecoration(
-          color: const Color(0xFF19191E),
-          borderRadius: BorderRadius.circular(32),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _navItem(0, Icons.calendar_today_rounded, 'Takvim'),
-            _navItem(1, Icons.bar_chart_rounded, 'Raporlar'),
-            _navItem(2, Icons.share_rounded, 'Paylaşım'),
-            _navItem(3, Icons.access_time_filled_rounded, 'Mesailer'),
-          ],
+      // Telefonun geri/ana sayfa tuşlarıyla çakışmayı önleyen SafeArea alt bar
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+          decoration: BoxDecoration(
+            color: CockpitColors.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: CockpitColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(90),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _navItem(0, Icons.calendar_month_rounded, 'Takvim'),
+              _navItem(1, Icons.analytics_rounded, 'Raporlar'),
+              _navItem(2, Icons.ios_share_rounded, 'Paylaş'),
+              _navItem(3, Icons.flight_takeoff_rounded, 'Mesai'),
+            ],
+          ),
         ),
       ),
     );
@@ -615,29 +847,34 @@ class _HomeShellState extends State<HomeShell> {
     return GestureDetector(
       onTap: () => setState(() => _selectedTab = index),
       behavior: HitTestBehavior.opaque,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF2B2B33) : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
+          color: active
+              ? CockpitColors.skyAccent.withAlpha(32)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
         ),
-        child: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
               size: 20,
-              color: active ? Colors.white : Colors.white54,
+              color: active ? CockpitColors.skyAccent : CockpitColors.textMuted,
             ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: active ? FontWeight.w600 : FontWeight.normal,
-                color: active ? Colors.white : Colors.white54,
+            if (active) ...[
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: CockpitColors.skyAccent,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -653,67 +890,119 @@ class _HomeShellState extends State<HomeShell> {
     final totalCells = leadingEmpty + daysInMonth;
     final weekCount = (totalCells / 7).ceil();
     final now = DateTime.now();
+    final todayShift = _shiftForDate(now);
+    final tomorrowShift = _shiftForDate(now.add(const Duration(days: 1)));
 
     return Column(
       children: [
-        // Üst Bar
+        // Minimal Kokpit Üst Başlık
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 14, 10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 14, 8),
           child: Row(
             children: [
+              // Dokunulabilir Ay & Yıl Başlığı
               Expanded(
-                child: Row(
-                  children: [
-                    Text(
-                      _monthsTr[month - 1],
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    if (year != now.year)
-                      Text(
-                        '$year',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          color: Colors.white54,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: _openMonthYearPicker,
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${_monthsTr[month - 1]} $year',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: CockpitColors.textPrimary,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: CockpitColors.skyAccent,
+                              size: 24,
+                            ),
+                          ],
                         ),
-                      ),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_left, color: Colors.white70),
-                      onPressed: () => _changeMonth(-1),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
+                        const Row(
+                          children: [
+                            Icon(Icons.flight_rounded,
+                                size: 11, color: CockpitColors.skyAccent),
+                            SizedBox(width: 4),
+                            Text(
+                              'FLIGHT OPS • ROSTER',
+                              style: TextStyle(
+                                fontSize: 10,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.w600,
+                                color: CockpitColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: const Icon(Icons.chevron_right, color: Colors.white70),
-                      onPressed: () => _changeMonth(1),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
+                  ),
                 ),
               ),
+              // Sağ Aksiyon Kapsülü (Hızlı Boya + Ara + Bugün)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF232329),
-                  borderRadius: BorderRadius.circular(24),
+                  color: CockpitColors.surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: CockpitColors.border),
                 ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.search, color: Colors.white),
-                      onPressed: _openSearchDialog,
-                      tooltip: 'Ara',
+                      icon: Icon(
+                        _isPaintMode
+                            ? Icons.check_circle_rounded
+                            : Icons.brush_rounded,
+                        size: 20,
+                        color: _isPaintMode
+                            ? CockpitColors.skyAccent
+                            : CockpitColors.textPrimary,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isPaintMode = !_isPaintMode;
+                          if (_isPaintMode && _paintShift == null) {
+                            _paintShift = ShiftType.sabah;
+                          }
+                        });
+                      },
+                      tooltip: 'Hızlı Boyama',
+                      constraints:
+                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                      padding: EdgeInsets.zero,
                     ),
                     IconButton(
-                      icon: const Icon(Icons.today_outlined, color: Colors.white),
+                      icon: const Icon(Icons.search_rounded,
+                          size: 20, color: CockpitColors.textPrimary),
+                      onPressed: _openSearchDialog,
+                      tooltip: 'Not Ara',
+                      constraints:
+                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                      padding: EdgeInsets.zero,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.today_rounded,
+                          size: 20, color: CockpitColors.skyAccent),
                       onPressed: _goToToday,
                       tooltip: 'Bugüne Git',
+                      constraints:
+                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                      padding: EdgeInsets.zero,
                     ),
                   ],
                 ),
@@ -722,22 +1011,67 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
 
-        // Hızlı Boyama Çubuğu (Kalem ikonuna basınca açılır)
+        // Havacılık Durum Şeridi (Bugün & Yarın Özeti)
+        if (!_isPaintMode)
+          Container(
+            margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: CockpitColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: CockpitColors.border),
+            ),
+            child: Row(
+              children: [
+                Icon(todayShift.icon, size: 15, color: todayShift.accentColor),
+                const SizedBox(width: 6),
+                Text(
+                  'Bugün: ${todayShift.label}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: todayShift.accentColor,
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 1,
+                  height: 12,
+                  color: CockpitColors.border,
+                ),
+                const Spacer(),
+                Text(
+                  'Yarın: ${tomorrowShift.label}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: tomorrowShift.accentColor.withAlpha(220),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(tomorrowShift.icon,
+                    size: 14, color: tomorrowShift.accentColor.withAlpha(220)),
+              ],
+            ),
+          ),
+
+        // Hızlı Boyama Çubuğu
         if (_isPaintMode)
           Container(
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A20),
+              color: CockpitColors.surfaceLight,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: CockpitColors.skyAccent.withAlpha(100)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Hızlı Düzenleme: Aşağıdan seçip günlere dokunun',
-                  style: TextStyle(fontSize: 12, color: Colors.white70),
+                  'Hızlı Boyama Aktif — Seçip günlere dokunun',
+                  style:
+                      TextStyle(fontSize: 11, color: CockpitColors.skyAccent),
                 ),
                 const SizedBox(height: 6),
                 SingleChildScrollView(
@@ -751,25 +1085,40 @@ class _HomeShellState extends State<HomeShell> {
                           child: ChoiceChip(
                             label: Text(s.label),
                             selected: selected,
-                            selectedColor: s.bgColor,
-                            backgroundColor: const Color(0xFF282830),
+                            selectedColor: s.pillBg,
+                            backgroundColor: CockpitColors.surface,
+                            side: BorderSide(
+                              color: selected
+                                  ? s.accentColor
+                                  : CockpitColors.border,
+                            ),
                             labelStyle: TextStyle(
-                              color: selected ? s.textColor : Colors.white,
+                              color: selected
+                                  ? s.accentColor
+                                  : CockpitColors.textPrimary,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
                             ),
-                            onSelected: (_) =>
-                                setState(() => _paintShift = s),
+                            onSelected: (_) => setState(() => _paintShift = s),
                           ),
                         );
                       }),
                       ChoiceChip(
                         label: const Text('Otomatik'),
                         selected: _paintShift == null,
-                        selectedColor: Colors.white30,
-                        backgroundColor: const Color(0xFF282830),
-                        labelStyle: const TextStyle(
-                            color: Colors.white, fontSize: 12),
+                        selectedColor: CockpitColors.skyAccent.withAlpha(35),
+                        backgroundColor: CockpitColors.surface,
+                        side: BorderSide(
+                          color: _paintShift == null
+                              ? CockpitColors.skyAccent
+                              : CockpitColors.border,
+                        ),
+                        labelStyle: TextStyle(
+                          color: _paintShift == null
+                              ? CockpitColors.skyAccent
+                              : CockpitColors.textPrimary,
+                          fontSize: 12,
+                        ),
                         onSelected: (_) => setState(() => _paintShift = null),
                       ),
                     ],
@@ -781,32 +1130,36 @@ class _HomeShellState extends State<HomeShell> {
 
         // Haftanın Günleri Başlığı
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          decoration: const BoxDecoration(
-            color: Color(0xFF151519),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: CockpitColors.surface,
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(18)),
+            border: Border.all(color: CockpitColors.border, width: 0.8),
           ),
           child: Row(
-            children: _weekDaysShort
-                .map(
-                  (d) => Expanded(
-                    child: Center(
-                      child: Text(
-                        d,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
+            children: _weekDaysShort.asMap().entries.map((entry) {
+              final isWeekend = entry.key >= 5;
+              return Expanded(
+                child: Center(
+                  child: Text(
+                    entry.value,
+                    style: TextStyle(
+                      color: isWeekend
+                          ? CockpitColors.skyAccent.withAlpha(190)
+                          : CockpitColors.textMuted,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
                     ),
                   ),
-                )
-                .toList(),
+                ),
+              );
+            }).toList(),
           ),
         ),
 
-        // Takvim Izgarası (Sola/Sağa kaydırma destekli)
+        // Takvim Izgarası (Sola/Sağa kaydırmalı)
         Expanded(
           child: GestureDetector(
             onHorizontalDragEnd: (details) {
@@ -818,16 +1171,29 @@ class _HomeShellState extends State<HomeShell> {
               }
             },
             child: Container(
-              color: const Color(0xFF151519),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+              decoration: BoxDecoration(
+                color: CockpitColors.surface.withAlpha(180),
+                borderRadius:
+                    const BorderRadius.vertical(bottom: Radius.circular(18)),
+                border: const Border(
+                  left: BorderSide(color: CockpitColors.border, width: 0.8),
+                  right: BorderSide(color: CockpitColors.border, width: 0.8),
+                  bottom: BorderSide(color: CockpitColors.border, width: 0.8),
+                ),
+              ),
               child: Column(
                 children: List.generate(weekCount, (weekIdx) {
                   return Expanded(
                     child: Container(
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: Colors.white10, width: 0.6),
-                        ),
+                      decoration: BoxDecoration(
+                        border: weekIdx < weekCount - 1
+                            ? const Border(
+                                bottom: BorderSide(
+                                    color: CockpitColors.border, width: 0.6),
+                              )
+                            : null,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -850,45 +1216,52 @@ class _HomeShellState extends State<HomeShell> {
 
                           return Expanded(
                             child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
                               onTap: () => _onDayTap(date),
-                              child: Padding(
+                              child: Container(
+                                margin: const EdgeInsets.all(1.5),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 2, vertical: 4),
+                                    horizontal: 2, vertical: 3),
+                                decoration: isToday
+                                    ? BoxDecoration(
+                                        color: CockpitColors.skyAccent
+                                            .withAlpha(22),
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: Border.all(
+                                          color: CockpitColors.skyAccent
+                                              .withAlpha(160),
+                                          width: 1,
+                                        ),
+                                      )
+                                    : null,
                                 child: Column(
                                   children: [
                                     // Gün Numarası
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 2),
-                                      decoration: isToday
-                                          ? BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            )
-                                          : null,
-                                      child: Text(
-                                        '$dayNum',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: isToday
-                                              ? FontWeight.bold
-                                              : FontWeight.w500,
-                                          color: isToday
-                                              ? Colors.black
-                                              : Colors.white,
-                                        ),
+                                    Text(
+                                      '$dayNum',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: isToday
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                        color: isToday
+                                            ? CockpitColors.skyAccent
+                                            : CockpitColors.textPrimary,
                                       ),
                                     ),
-                                    const SizedBox(height: 5),
-                                    // Vardiya Etiketi
+                                    const SizedBox(height: 4),
+                                    // Minimal Renkli Cam Vardiya Kapsülü
                                     Container(
                                       width: double.infinity,
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 3),
                                       decoration: BoxDecoration(
-                                        color: shift.bgColor,
-                                        borderRadius: BorderRadius.circular(5),
+                                        color: shift.pillBg,
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: shift.pillBorder,
+                                          width: 0.8,
+                                        ),
                                       ),
                                       child: Center(
                                         child: Text(
@@ -896,9 +1269,9 @@ class _HomeShellState extends State<HomeShell> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: shift.textColor,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: shift.accentColor,
                                           ),
                                         ),
                                       ),
@@ -907,23 +1280,23 @@ class _HomeShellState extends State<HomeShell> {
                                       const SizedBox(height: 3),
                                       Text(
                                         '• $note',
-                                        maxLines: 2,
+                                        maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
                                         style: const TextStyle(
-                                          fontSize: 11,
-                                          color: Colors.white,
+                                          fontSize: 10,
+                                          color: CockpitColors.textPrimary,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
                                     ],
                                     if (ot != null && ot > 0) ...[
-                                      const SizedBox(height: 2),
+                                      const SizedBox(height: 1),
                                       Text(
                                         '+${ot.toStringAsFixed(ot % 1 == 0 ? 0 : 1)}s',
                                         style: const TextStyle(
-                                          fontSize: 10,
-                                          color: Color(0xFFE7C443),
+                                          fontSize: 9,
+                                          color: Color(0xFFFBBF24),
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -973,61 +1346,81 @@ class _HomeShellState extends State<HomeShell> {
     final totalHours = regularHours + totalOvertime;
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              '${_monthsTr[month - 1]} $year Raporu',
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            InkWell(
+              onTap: _openMonthYearPicker,
+              child: Row(
+                children: [
+                  Text(
+                    '${_monthsTr[month - 1]} $year',
+                    style: const TextStyle(
+                        fontSize: 23, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: CockpitColors.skyAccent),
+                ],
+              ),
             ),
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(Icons.chevron_left_rounded),
                   onPressed: () => _changeMonth(-1),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(Icons.chevron_right_rounded),
                   onPressed: () => _changeMonth(1),
                 ),
               ],
             ),
           ],
         ),
+        const Text(
+          'FLIGHT DUTY & WORKLOAD LOG',
+          style: TextStyle(
+            fontSize: 10,
+            letterSpacing: 1.4,
+            color: CockpitColors.textMuted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: const Color(0xFF19191F),
+            color: CockpitColors.surface,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: CockpitColors.border),
           ),
           child: Column(
             children: [
-              _summaryRow('Toplam Çalışılan Gün', '$workDays gün'),
-              const Divider(color: Colors.white12, height: 22),
-              _summaryRow('Normal Mesai Saati', '$regularHours saat'),
-              const Divider(color: Colors.white12, height: 22),
+              _summaryRow('Görev Günü (Duty Days)', '$workDays gün'),
+              const Divider(color: CockpitColors.border, height: 22),
+              _summaryRow('Normal Görev Saati', '$regularHours saat'),
+              const Divider(color: CockpitColors.border, height: 22),
               _summaryRow(
-                'Fazla Mesai',
+                'Ekstra Mesai',
                 '${totalOvertime.toStringAsFixed(totalOvertime % 1 == 0 ? 0 : 1)} saat',
-                valueColor: const Color(0xFFE7C443),
+                valueColor: const Color(0xFFFBBF24),
               ),
-              const Divider(color: Colors.white12, height: 22),
+              const Divider(color: CockpitColors.border, height: 22),
               _summaryRow(
-                'Genel Toplam Saat',
+                'Toplam Görev Saati',
                 '${totalHours.toStringAsFixed(totalHours % 1 == 0 ? 0 : 1)} saat',
-                valueColor: const Color(0xFF42B2BA),
+                valueColor: CockpitColors.skyAccent,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 20),
         const Text(
           'Vardiya Dağılımı',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
         ...ShiftType.values.map((s) {
@@ -1037,8 +1430,9 @@ class _HomeShellState extends State<HomeShell> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF19191F),
+              color: CockpitColors.surface,
               borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: CockpitColors.border),
             ),
             child: Column(
               children: [
@@ -1047,25 +1441,21 @@ class _HomeShellState extends State<HomeShell> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: s.bgColor,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
+                        Icon(s.icon, size: 17, color: s.accentColor),
+                        const SizedBox(width: 8),
                         Text(
                           s.label,
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: s.accentColor,
+                          ),
                         ),
                       ],
                     ),
                     Text(
                       '$c gün (${s == ShiftType.izin ? 0 : c * _dailyShiftHours} saat)',
-                      style: const TextStyle(color: Colors.white70),
+                      style: const TextStyle(color: CockpitColors.textMuted),
                     ),
                   ],
                 ),
@@ -1074,9 +1464,9 @@ class _HomeShellState extends State<HomeShell> {
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                     value: ratio,
-                    minHeight: 7,
-                    backgroundColor: Colors.white10,
-                    valueColor: AlwaysStoppedAnimation<Color>(s.bgColor),
+                    minHeight: 6,
+                    backgroundColor: CockpitColors.surfaceLight,
+                    valueColor: AlwaysStoppedAnimation<Color>(s.accentColor),
                   ),
                 ),
               ],
@@ -1091,11 +1481,13 @@ class _HomeShellState extends State<HomeShell> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: const TextStyle(color: Colors.white70, fontSize: 15)),
+        Text(title,
+            style:
+                const TextStyle(color: CockpitColors.textMuted, fontSize: 14)),
         Text(
           value,
           style: TextStyle(
-            color: valueColor ?? Colors.white,
+            color: valueColor ?? CockpitColors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 16,
           ),
@@ -1110,46 +1502,49 @@ class _HomeShellState extends State<HomeShell> {
     final daysInMonth = DateTime(year, month + 1, 0).day;
 
     final buffer = StringBuffer();
-    buffer.writeln('📅 *${_monthsTr[month - 1]} $year Vardiya Programı*');
+    buffer.writeln('✈️ *${_monthsTr[month - 1]} $year Vardiya Programı*');
     buffer.writeln('');
     for (int d = 1; d <= daysInMonth; d++) {
       final date = DateTime(year, month, d);
       final s = _shiftForDate(date);
       final note = _notes[_dateKey(date)];
       final notePart = (note != null && note.isNotEmpty) ? ' ($note)' : '';
-      buffer.writeln('${d.toString().padLeft(2, '0')} ${_monthsTr[month - 1]}: ${s.label}$notePart');
+      buffer.writeln(
+          '${d.toString().padLeft(2, '0')} ${_monthsTr[month - 1]}: ${s.label}$notePart');
     }
     final shareText = buffer.toString();
 
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '${_monthsTr[month - 1]} $year Paylaşımı',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           const Text(
-            'Aylık vardiya listenizi tek dokunuşla kopyalayıp WhatsApp veya mesaj olarak paylaşabilirsiniz.',
-            style: TextStyle(color: Colors.white60),
+            'Aylık uçuş/vardiya çizelgenizi tek dokunuşla kopyalayıp WhatsApp veya ekip arkadaşlarınızla paylaşın.',
+            style: TextStyle(color: CockpitColors.textMuted, fontSize: 13),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Expanded(
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFF19191F),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white12),
+                color: CockpitColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: CockpitColors.border),
               ),
               child: SingleChildScrollView(
                 child: Text(
                   shareText,
                   style: const TextStyle(
-                      fontSize: 14, height: 1.5, color: Colors.white70),
+                      fontSize: 13.5,
+                      height: 1.55,
+                      color: CockpitColors.textPrimary),
                 ),
               ),
             ),
@@ -1157,16 +1552,16 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
-            height: 50,
+            height: 48,
             child: ElevatedButton.icon(
-              icon: const Icon(Icons.copy),
+              icon: const Icon(Icons.copy_rounded),
               label: const Text(
-                'Listeyi Kopyala',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                'Roster Listesini Kopyala',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1D76D2),
-                foregroundColor: Colors.white,
+                backgroundColor: CockpitColors.skyAccent,
+                foregroundColor: CockpitColors.bg,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -1193,31 +1588,41 @@ class _HomeShellState extends State<HomeShell> {
       ..sort((a, b) => b.key.compareTo(a.key));
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       children: [
         const Text(
-          'Çalışma Düzeni & Mesailer',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          'Vardiya & Mesai Ayarları',
+          style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'CREW SCHEDULE CONFIGURATION',
+          style: TextStyle(
+            fontSize: 10,
+            letterSpacing: 1.4,
+            color: CockpitColors.textMuted,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF19191F),
+            color: CockpitColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: CockpitColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Otomatik Döngü Ayarı',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                'Aktif Çalışma Döngüsü',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 6),
               const Text(
-                'Düzen: 2 Sabah → 2 Akşam → 2 Gece → 2 İzin',
-                style: TextStyle(color: Colors.white70),
+                '2 Sabah → 2 Akşam → 2 Gece → 2 İzin',
+                style: TextStyle(color: CockpitColors.skyAccent, fontSize: 13),
               ),
               const SizedBox(height: 12),
               Row(
@@ -1225,7 +1630,7 @@ class _HomeShellState extends State<HomeShell> {
                 children: [
                   Text(
                     'Sabah 1. Gün: ${_anchorDate.day} ${_monthsTr[_anchorDate.month - 1]} ${_anchorDate.year}',
-                    style: const TextStyle(color: Color(0xFFE7C443)),
+                    style: const TextStyle(color: Color(0xFFFBBF24)),
                   ),
                   TextButton(
                     onPressed: () async {
@@ -1240,11 +1645,12 @@ class _HomeShellState extends State<HomeShell> {
                         await _saveData();
                       }
                     },
-                    child: const Text('Değiştir'),
+                    child: const Text('Değiştir',
+                        style: TextStyle(color: CockpitColors.skyAccent)),
                   ),
                 ],
               ),
-              const Divider(color: Colors.white12),
+              const Divider(color: CockpitColors.border),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -1278,28 +1684,34 @@ class _HomeShellState extends State<HomeShell> {
         ),
         const SizedBox(height: 20),
         const Text(
-          'Kayıtlı Fazla Mesailer',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          'Kayıtlı Ekstra Mesailer',
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
         if (otEntries.isEmpty)
           const Text(
-            'Henüz fazla mesai eklenmedi. Takvimden herhangi bir güne dokunup fazla mesai saati girebilirsiniz.',
-            style: TextStyle(color: Colors.white54),
+            'Henüz ekstra mesai kaydı yok. Takvimden güne dokunarak ekleyebilirsiniz.',
+            style: TextStyle(color: CockpitColors.textMuted, fontSize: 13),
           )
         else
           ...otEntries.map((e) {
             final d = DateTime.parse(e.key);
-            return Card(
-              color: const Color(0xFF19191F),
+            return Container(
               margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: CockpitColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: CockpitColors.border),
+              ),
               child: ListTile(
+                leading: Icon(_shiftForDate(d).icon,
+                    color: _shiftForDate(d).accentColor),
                 title: Text(
                     '${d.day} ${_monthsTr[d.month - 1]} ${d.year} (${_shiftForDate(d).label})'),
                 trailing: Text(
                   '+${e.value} saat',
                   style: const TextStyle(
-                    color: Color(0xFFE7C443),
+                    color: Color(0xFFFBBF24),
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
                   ),
