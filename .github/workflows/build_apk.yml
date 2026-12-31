@@ -37,6 +37,1022 @@ jobs:
             sed -i 's/android:label="vardiya_takvimi"/android:label="Vardiya Takvimi"/' android/app/src/main/AndroidManifest.xml
           fi
 
+      - name: Ana Ekran Widget Dosyalarini Ekle
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/xml
+          mkdir -p android/app/src/main/kotlin/com/vardiya/takvim/vardiya_takvimi
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#101826" />
+              <stroke android:width="1dp" android:color="#1E2D45" />
+              <corners android:radius="18dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_today_cell_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#2238BDF8" />
+              <stroke android:width="1dp" android:color="#9938BDF8" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_sabah.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#26FBBF24" />
+              <stroke android:width="0.8dp" android:color="#80FBBF24" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_aksam.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#26FB923C" />
+              <stroke android:width="0.8dp" android:color="#80FB923C" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_gece.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#2660A5FA" />
+              <stroke android:width="0.8dp" android:color="#8060A5FA" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_izin.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#262DD4BF" />
+              <stroke android:width="0.8dp" android:color="#802DD4BF" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/widget_bugun_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/bugun_widget"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/widget_hafta_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/hafta_widget"
+              android:minWidth="250dp"
+              android:minHeight="110dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="2"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/widget_ay_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/ay_widget"
+              android:minWidth="250dp"
+              android:minHeight="390dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="6"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/bugun_widget.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:orientation="vertical"
+              android:padding="12dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <TextView
+                      android:id="@+id/tv_date"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="31 Ara • Per"
+                      android:textColor="#94A3B8"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_code"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="AM OPS"
+                      android:textColor="#38BDF8"
+                      android:textSize="9.5sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:gravity="center"
+                  android:orientation="vertical">
+
+                  <TextView
+                      android:id="@+id/tv_shift"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/widget_pill_sabah"
+                      android:gravity="center"
+                      android:paddingTop="6dp"
+                      android:paddingBottom="6dp"
+                      android:text="Sabah"
+                      android:textColor="#FBBF24"
+                      android:textSize="17sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/tv_time"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="08:00 - 16:00"
+                      android:textColor="#F1F5F9"
+                      android:textSize="11sp" />
+
+                  <TextView
+                      android:id="@+id/tv_note"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="3dp"
+                      android:ellipsize="end"
+                      android:gravity="center"
+                      android:maxLines="1"
+                      android:text=""
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:visibility="gone" />
+              </LinearLayout>
+
+              <TextView
+                  android:layout_width="match_parent"
+                  android:layout_height="1dp"
+                  android:layout_marginBottom="5dp"
+                  android:background="#1E2D45" />
+
+              <TextView
+                  android:id="@+id/tv_tomorrow"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:ellipsize="end"
+                  android:gravity="center"
+                  android:maxLines="1"
+                  android:text="Yarın: Sabah"
+                  android:textColor="#94A3B8"
+                  android:textSize="11sp"
+                  android:textStyle="bold" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/hafta_widget.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:orientation="vertical"
+              android:padding="10dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingLeft="2dp"
+                  android:paddingRight="2dp">
+
+                  <TextView
+                      android:id="@+id/tv_week_title"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Bu Hafta"
+                      android:textColor="#F1F5F9"
+                      android:textSize="12sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="WEEKLY ROSTER"
+                      android:textColor="#38BDF8"
+                      android:textSize="9.5sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:id="@+id/week_row"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_marginTop="6dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/widget_week_cell.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/cell_root"
+              android:layout_width="0dp"
+              android:layout_height="match_parent"
+              android:layout_margin="1.5dp"
+              android:layout_weight="1"
+              android:gravity="center"
+              android:orientation="vertical"
+              android:paddingLeft="2dp"
+              android:paddingTop="4dp"
+              android:paddingRight="2dp"
+              android:paddingBottom="4dp">
+
+              <TextView
+                  android:id="@+id/tv_weekday"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Pzt"
+                  android:textColor="#94A3B8"
+                  android:textSize="10sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_day"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
+                  android:text="28"
+                  android:textColor="#F1F5F9"
+                  android:textSize="13sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_shift"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  android:background="@drawable/widget_pill_sabah"
+                  android:ellipsize="end"
+                  android:gravity="center"
+                  android:maxLines="1"
+                  android:paddingLeft="1dp"
+                  android:paddingTop="3dp"
+                  android:paddingRight="1dp"
+                  android:paddingBottom="3dp"
+                  android:text="Sabah"
+                  android:textColor="#FBBF24"
+                  android:textSize="9.5sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_note"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
+                  android:ellipsize="end"
+                  android:gravity="center"
+                  android:maxLines="1"
+                  android:text=""
+                  android:textColor="#F1F5F9"
+                  android:textSize="8sp"
+                  android:visibility="gone" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/ay_widget.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg"
+              android:orientation="vertical"
+              android:padding="10dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingLeft="4dp"
+                  android:paddingRight="4dp"
+                  android:paddingBottom="6dp">
+
+                  <TextView
+                      android:id="@+id/tv_month_title"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Aralık 2026"
+                      android:textColor="#F1F5F9"
+                      android:textSize="15sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="FLIGHT OPS"
+                      android:textColor="#38BDF8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:paddingBottom="4dp">
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Pzt"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Sal"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Çar"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Per"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Cum"
+                      android:textColor="#94A3B8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Cmt"
+                      android:textColor="#38BDF8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:gravity="center"
+                      android:text="Paz"
+                      android:textColor="#38BDF8"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <TextView
+                  android:layout_width="match_parent"
+                  android:layout_height="1dp"
+                  android:layout_marginBottom="4dp"
+                  android:background="#1E2D45" />
+
+              <LinearLayout
+                  android:id="@+id/row_0"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+
+              <LinearLayout
+                  android:id="@+id/row_1"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+
+              <LinearLayout
+                  android:id="@+id/row_2"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+
+              <LinearLayout
+                  android:id="@+id/row_3"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+
+              <LinearLayout
+                  android:id="@+id/row_4"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+
+              <LinearLayout
+                  android:id="@+id/row_5"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="horizontal" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/layout/widget_month_cell.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/cell_root"
+              android:layout_width="0dp"
+              android:layout_height="match_parent"
+              android:layout_margin="1dp"
+              android:layout_weight="1"
+              android:gravity="center_horizontal"
+              android:orientation="vertical"
+              android:paddingLeft="1dp"
+              android:paddingTop="2dp"
+              android:paddingRight="1dp"
+              android:paddingBottom="2dp">
+
+              <TextView
+                  android:id="@+id/tv_day"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="1"
+                  android:textColor="#F1F5F9"
+                  android:textSize="11sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_shift"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
+                  android:background="@drawable/widget_pill_sabah"
+                  android:ellipsize="end"
+                  android:gravity="center"
+                  android:maxLines="1"
+                  android:paddingLeft="1dp"
+                  android:paddingTop="2dp"
+                  android:paddingRight="1dp"
+                  android:paddingBottom="2dp"
+                  android:text="Sabah"
+                  android:textColor="#FBBF24"
+                  android:textSize="8.5sp"
+                  android:textStyle="bold" />
+
+              <TextView
+                  android:id="@+id/tv_note"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="1dp"
+                  android:ellipsize="end"
+                  android:gravity="center"
+                  android:maxLines="1"
+                  android:text=""
+                  android:textColor="#F1F5F9"
+                  android:textSize="7.5sp"
+                  android:visibility="gone" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/kotlin/com/vardiya/takvim/vardiya_takvimi/ShiftHelper.kt
+          package com.vardiya.takvim.vardiya_takvimi
+
+          import android.content.SharedPreferences
+          import org.json.JSONObject
+          import java.util.Calendar
+          import java.util.Locale
+          import java.util.TimeZone
+
+          data class ShiftMeta(
+              val key: String,
+              val label: String,
+              val aviationCode: String,
+              val timeRange: String,
+              val accentColor: Int,
+              val pillDrawableRes: Int
+          )
+
+          object ShiftHelper {
+              val monthsTr = arrayOf(
+                  "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+                  "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+              )
+
+              val monthsShort = arrayOf(
+                  "Oca", "Şub", "Mar", "Nis", "May", "Haz",
+                  "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"
+              )
+
+              val weekDaysShort = arrayOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+
+              private val cycle = arrayOf(
+                  "sabah", "sabah", "aksam", "aksam",
+                  "gece", "gece", "izin", "izin"
+              )
+
+              fun metaForKey(key: String): ShiftMeta {
+                  return when (key) {
+                      "aksam" -> ShiftMeta(
+                          "aksam", "Akşam", "PM OPS", "16:00 - 00:00",
+                          0xFFFB923C.toInt(), R.drawable.widget_pill_aksam
+                      )
+                      "gece" -> ShiftMeta(
+                          "gece", "Gece", "NIGHT OPS", "00:00 - 08:00",
+                          0xFF60A5FA.toInt(), R.drawable.widget_pill_gece
+                      )
+                      "izin" -> ShiftMeta(
+                          "izin", "İzin", "OFF DUTY", "Dinlenme / İstirahat",
+                          0xFF2DD4BF.toInt(), R.drawable.widget_pill_izin
+                      )
+                      else -> ShiftMeta(
+                          "sabah", "Sabah", "AM OPS", "08:00 - 16:00",
+                          0xFFFBBF24.toInt(), R.drawable.widget_pill_sabah
+                      )
+                  }
+              }
+
+              fun dateKey(year: Int, month1: Int, day: Int): String {
+                  return String.format(Locale.US, "%04d-%02d-%02d", year, month1, day)
+              }
+
+              fun mondayIndex(cal: Calendar): Int {
+                  return (cal.get(Calendar.DAY_OF_WEEK) + 5) % 7
+              }
+
+              fun parseJsonObject(raw: String?): JSONObject {
+                  if (raw.isNullOrBlank()) return JSONObject()
+                  return try {
+                      JSONObject(raw)
+                  } catch (_: Exception) {
+                      JSONObject()
+                  }
+              }
+
+              fun parseAnchor(widgetData: SharedPreferences): Triple<Int, Int, Int> {
+                  val raw = widgetData.getString("anchorDate", null)
+                  if (!raw.isNullOrBlank() && raw.length >= 10) {
+                      val parts = raw.substring(0, 10).split("-")
+                      if (parts.size == 3) {
+                          val y = parts[0].toIntOrNull()
+                          val m = parts[1].toIntOrNull()
+                          val d = parts[2].toIntOrNull()
+                          if (y != null && m != null && d != null) {
+                              return Triple(y, m, d)
+                          }
+                      }
+                  }
+                  return Triple(2026, 12, 4)
+              }
+
+              fun shiftForDate(
+                  year: Int,
+                  month1: Int,
+                  day: Int,
+                  anchor: Triple<Int, Int, Int>,
+                  overrides: JSONObject
+              ): ShiftMeta {
+                  val key = dateKey(year, month1, day)
+                  val overrideKey = overrides.optString(key, "")
+                  if (overrideKey in arrayOf("sabah", "aksam", "gece", "izin")) {
+                      return metaForKey(overrideKey)
+                  }
+
+                  val calTarget = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                      clear()
+                      set(year, month1 - 1, day)
+                  }
+                  val calAnchor = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                      clear()
+                      set(anchor.first, anchor.second - 1, anchor.third)
+                  }
+                  val diffDays = ((calTarget.timeInMillis - calAnchor.timeInMillis) / 86_400_000L).toInt()
+                  val idx = ((diffDays % 8) + 8) % 8
+                  return metaForKey(cycle[idx])
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android/app/src/main/kotlin/com/vardiya/takvim/vardiya_takvimi/BugunWidgetProvider.kt
+          package com.vardiya.takvim.vardiya_takvimi
+
+          import android.appwidget.AppWidgetManager
+          import android.content.Context
+          import android.content.SharedPreferences
+          import android.view.View
+          import android.widget.RemoteViews
+          import es.antonborri.home_widget.HomeWidgetLaunchIntent
+          import es.antonborri.home_widget.HomeWidgetProvider
+          import java.util.Calendar
+
+          class BugunWidgetProvider : HomeWidgetProvider() {
+              override fun onUpdate(
+                  context: Context,
+                  appWidgetManager: AppWidgetManager,
+                  appWidgetIds: IntArray,
+                  widgetData: SharedPreferences
+              ) {
+                  val anchor = ShiftHelper.parseAnchor(widgetData)
+                  val overrides = ShiftHelper.parseJsonObject(widgetData.getString("overrides", null))
+                  val notes = ShiftHelper.parseJsonObject(widgetData.getString("notes", null))
+                  val overtime = ShiftHelper.parseJsonObject(widgetData.getString("overtime", null))
+
+                  val now = Calendar.getInstance()
+                  val y = now.get(Calendar.YEAR)
+                  val m = now.get(Calendar.MONTH) + 1
+                  val d = now.get(Calendar.DAY_OF_MONTH)
+                  val wd = ShiftHelper.weekDaysShort[ShiftHelper.mondayIndex(now)]
+
+                  val todayMeta = ShiftHelper.shiftForDate(y, m, d, anchor, overrides)
+                  val todayKey = ShiftHelper.dateKey(y, m, d)
+                  val noteText = notes.optString(todayKey, "").trim()
+                  val otVal = overtime.optDouble(todayKey, 0.0)
+
+                  val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+                  val tomorrowMeta = ShiftHelper.shiftForDate(
+                      tomorrow.get(Calendar.YEAR),
+                      tomorrow.get(Calendar.MONTH) + 1,
+                      tomorrow.get(Calendar.DAY_OF_MONTH),
+                      anchor,
+                      overrides
+                  )
+
+                  val otBadge = if (otVal > 0.0) {
+                      val formatted = if (otVal % 1.0 == 0.0) otVal.toInt().toString() else otVal.toString()
+                      "+${formatted}s mesai"
+                  } else ""
+
+                  val infoLine = when {
+                      noteText.isNotEmpty() && otBadge.isNotEmpty() -> "• $noteText ($otBadge)"
+                      noteText.isNotEmpty() -> "• $noteText"
+                      otBadge.isNotEmpty() -> otBadge
+                      else -> ""
+                  }
+
+                  appWidgetIds.forEach { widgetId ->
+                      val views = RemoteViews(context.packageName, R.layout.bugun_widget).apply {
+                          val pendingIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
+                          setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+                          setTextViewText(R.id.tv_date, "$d ${ShiftHelper.monthsShort[m - 1]} • $wd")
+                          setTextViewText(R.id.tv_code, todayMeta.aviationCode)
+                          setTextViewText(R.id.tv_shift, todayMeta.label)
+                          setTextColor(R.id.tv_shift, todayMeta.accentColor)
+                          setInt(R.id.tv_shift, "setBackgroundResource", todayMeta.pillDrawableRes)
+                          setTextViewText(R.id.tv_time, todayMeta.timeRange)
+
+                          if (infoLine.isNotEmpty()) {
+                              setViewVisibility(R.id.tv_note, View.VISIBLE)
+                              setTextViewText(R.id.tv_note, infoLine)
+                              setTextColor(
+                                  R.id.tv_note,
+                                  if (otBadge.isNotEmpty() && noteText.isEmpty()) 0xFFFBBF24.toInt() else 0xFF94A3B8.toInt()
+                              )
+                          } else {
+                              setViewVisibility(R.id.tv_note, View.GONE)
+                          }
+
+                          setTextViewText(R.id.tv_tomorrow, "Yarın: ${tomorrowMeta.label}")
+                          setTextColor(R.id.tv_tomorrow, tomorrowMeta.accentColor)
+                      }
+                      appWidgetManager.updateAppWidget(widgetId, views)
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android/app/src/main/kotlin/com/vardiya/takvim/vardiya_takvimi/HaftaWidgetProvider.kt
+          package com.vardiya.takvim.vardiya_takvimi
+
+          import android.appwidget.AppWidgetManager
+          import android.content.Context
+          import android.content.SharedPreferences
+          import android.view.View
+          import android.widget.RemoteViews
+          import es.antonborri.home_widget.HomeWidgetLaunchIntent
+          import es.antonborri.home_widget.HomeWidgetProvider
+          import java.util.Calendar
+
+          class HaftaWidgetProvider : HomeWidgetProvider() {
+              override fun onUpdate(
+                  context: Context,
+                  appWidgetManager: AppWidgetManager,
+                  appWidgetIds: IntArray,
+                  widgetData: SharedPreferences
+              ) {
+                  val anchor = ShiftHelper.parseAnchor(widgetData)
+                  val overrides = ShiftHelper.parseJsonObject(widgetData.getString("overrides", null))
+                  val notes = ShiftHelper.parseJsonObject(widgetData.getString("notes", null))
+
+                  val now = Calendar.getInstance()
+                  val todayY = now.get(Calendar.YEAR)
+                  val todayM = now.get(Calendar.MONTH) + 1
+                  val todayD = now.get(Calendar.DAY_OF_MONTH)
+
+                  val monday = (now.clone() as Calendar).apply {
+                      add(Calendar.DAY_OF_MONTH, -ShiftHelper.mondayIndex(this))
+                  }
+                  val sunday = (monday.clone() as Calendar).apply {
+                      add(Calendar.DAY_OF_MONTH, 6)
+                  }
+
+                  val titleText = "${monday.get(Calendar.DAY_OF_MONTH)} ${ShiftHelper.monthsShort[monday.get(Calendar.MONTH)]} - " +
+                      "${sunday.get(Calendar.DAY_OF_MONTH)} ${ShiftHelper.monthsShort[sunday.get(Calendar.MONTH)]}"
+
+                  appWidgetIds.forEach { widgetId ->
+                      val views = RemoteViews(context.packageName, R.layout.hafta_widget)
+                      val pendingIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
+                      views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+                      views.setTextViewText(R.id.tv_week_title, titleText)
+                      views.removeAllViews(R.id.week_row)
+
+                      for (i in 0..6) {
+                          val dayCal = (monday.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i) }
+                          val y = dayCal.get(Calendar.YEAR)
+                          val m = dayCal.get(Calendar.MONTH) + 1
+                          val d = dayCal.get(Calendar.DAY_OF_MONTH)
+                          val isToday = (y == todayY && m == todayM && d == todayD)
+
+                          val meta = ShiftHelper.shiftForDate(y, m, d, anchor, overrides)
+                          val note = notes.optString(ShiftHelper.dateKey(y, m, d), "").trim()
+
+                          val cell = RemoteViews(context.packageName, R.layout.widget_week_cell).apply {
+                              setTextViewText(R.id.tv_weekday, ShiftHelper.weekDaysShort[i])
+                              setTextColor(R.id.tv_weekday, if (i >= 5) 0xFF38BDF8.toInt() else 0xFF94A3B8.toInt())
+
+                              setTextViewText(R.id.tv_day, d.toString())
+                              setTextColor(R.id.tv_day, if (isToday) 0xFF38BDF8.toInt() else 0xFFF1F5F9.toInt())
+
+                              setTextViewText(R.id.tv_shift, meta.label)
+                              setTextColor(R.id.tv_shift, meta.accentColor)
+                              setInt(R.id.tv_shift, "setBackgroundResource", meta.pillDrawableRes)
+
+                              if (isToday) {
+                                  setInt(R.id.cell_root, "setBackgroundResource", R.drawable.widget_today_cell_bg)
+                              } else {
+                                  setInt(R.id.cell_root, "setBackgroundResource", 0)
+                              }
+
+                              if (note.isNotEmpty()) {
+                                  setViewVisibility(R.id.tv_note, View.VISIBLE)
+                                  setTextViewText(R.id.tv_note, "• $note")
+                              } else {
+                                  setViewVisibility(R.id.tv_note, View.GONE)
+                              }
+                          }
+                          views.addView(R.id.week_row, cell)
+                      }
+
+                      appWidgetManager.updateAppWidget(widgetId, views)
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > android/app/src/main/kotlin/com/vardiya/takvim/vardiya_takvimi/AyWidgetProvider.kt
+          package com.vardiya.takvim.vardiya_takvimi
+
+          import android.appwidget.AppWidgetManager
+          import android.content.Context
+          import android.content.SharedPreferences
+          import android.view.View
+          import android.widget.RemoteViews
+          import es.antonborri.home_widget.HomeWidgetLaunchIntent
+          import es.antonborri.home_widget.HomeWidgetProvider
+          import java.util.Calendar
+          import kotlin.math.ceil
+
+          class AyWidgetProvider : HomeWidgetProvider() {
+              override fun onUpdate(
+                  context: Context,
+                  appWidgetManager: AppWidgetManager,
+                  appWidgetIds: IntArray,
+                  widgetData: SharedPreferences
+              ) {
+                  val anchor = ShiftHelper.parseAnchor(widgetData)
+                  val overrides = ShiftHelper.parseJsonObject(widgetData.getString("overrides", null))
+                  val notes = ShiftHelper.parseJsonObject(widgetData.getString("notes", null))
+                  val overtime = ShiftHelper.parseJsonObject(widgetData.getString("overtime", null))
+
+                  val now = Calendar.getInstance()
+                  val year = now.get(Calendar.YEAR)
+                  val month1 = now.get(Calendar.MONTH) + 1
+                  val todayD = now.get(Calendar.DAY_OF_MONTH)
+
+                  val firstDay = Calendar.getInstance().apply {
+                      set(year, month1 - 1, 1)
+                  }
+                  val leadingEmpty = ShiftHelper.mondayIndex(firstDay)
+                  val daysInMonth = firstDay.getActualMaximum(Calendar.DAY_OF_MONTH)
+                  val weekCount = ceil((leadingEmpty + daysInMonth) / 7.0).toInt()
+
+                  val rowIds = intArrayOf(
+                      R.id.row_0, R.id.row_1, R.id.row_2,
+                      R.id.row_3, R.id.row_4, R.id.row_5
+                  )
+
+                  appWidgetIds.forEach { widgetId ->
+                      val views = RemoteViews(context.packageName, R.layout.ay_widget)
+                      val pendingIntent = HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)
+                      views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+                      views.setTextViewText(
+                          R.id.tv_month_title,
+                          "${ShiftHelper.monthsTr[month1 - 1]} $year"
+                      )
+
+                      for (weekIdx in 0..5) {
+                          val rowId = rowIds[weekIdx]
+                          views.removeAllViews(rowId)
+                          if (weekIdx >= weekCount) {
+                              views.setViewVisibility(rowId, View.GONE)
+                              continue
+                          }
+                          views.setViewVisibility(rowId, View.VISIBLE)
+
+                          for (col in 0..6) {
+                              val cellIndex = weekIdx * 7 + col
+                              val dayNum = cellIndex - leadingEmpty + 1
+                              val cell = RemoteViews(context.packageName, R.layout.widget_month_cell)
+
+                              if (dayNum < 1 || dayNum > daysInMonth) {
+                                  cell.setViewVisibility(R.id.tv_day, View.INVISIBLE)
+                                  cell.setViewVisibility(R.id.tv_shift, View.INVISIBLE)
+                                  cell.setViewVisibility(R.id.tv_note, View.GONE)
+                                  cell.setInt(R.id.cell_root, "setBackgroundResource", 0)
+                              } else {
+                                  val isToday = (dayNum == todayD)
+                                  val key = ShiftHelper.dateKey(year, month1, dayNum)
+                                  val meta = ShiftHelper.shiftForDate(year, month1, dayNum, anchor, overrides)
+                                  val note = notes.optString(key, "").trim()
+                                  val ot = overtime.optDouble(key, 0.0)
+
+                                  cell.setViewVisibility(R.id.tv_day, View.VISIBLE)
+                                  cell.setViewVisibility(R.id.tv_shift, View.VISIBLE)
+                                  cell.setTextViewText(R.id.tv_day, dayNum.toString())
+                                  cell.setTextColor(
+                                      R.id.tv_day,
+                                      if (isToday) 0xFF38BDF8.toInt() else 0xFFF1F5F9.toInt()
+                                  )
+
+                                  cell.setTextViewText(R.id.tv_shift, meta.label)
+                                  cell.setTextColor(R.id.tv_shift, meta.accentColor)
+                                  cell.setInt(R.id.tv_shift, "setBackgroundResource", meta.pillDrawableRes)
+
+                                  if (isToday) {
+                                      cell.setInt(R.id.cell_root, "setBackgroundResource", R.drawable.widget_today_cell_bg)
+                                  } else {
+                                      cell.setInt(R.id.cell_root, "setBackgroundResource", 0)
+                                  }
+
+                                  if (note.isNotEmpty()) {
+                                      cell.setViewVisibility(R.id.tv_note, View.VISIBLE)
+                                      cell.setTextViewText(R.id.tv_note, "• $note")
+                                      cell.setTextColor(R.id.tv_note, 0xFFF1F5F9.toInt())
+                                  } else if (ot > 0.0) {
+                                      val formatted = if (ot % 1.0 == 0.0) ot.toInt().toString() else ot.toString()
+                                      cell.setViewVisibility(R.id.tv_note, View.VISIBLE)
+                                      cell.setTextViewText(R.id.tv_note, "+${formatted}s")
+                                      cell.setTextColor(R.id.tv_note, 0xFFFBBF24.toInt())
+                                  } else {
+                                      cell.setViewVisibility(R.id.tv_note, View.GONE)
+                                  }
+                              }
+                              views.addView(rowId, cell)
+                          }
+                      }
+
+                      appWidgetManager.updateAppWidget(widgetId, views)
+                  }
+              }
+          }
+          EOF
+
+          python3 - << 'PY'
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              txt = f.read()
+
+          launch_filter = """            <intent-filter>
+                          <action android:name="es.antonborri.home_widget.action.LAUNCH" />
+                      </intent-filter>"""
+
+          if "es.antonborri.home_widget.action.LAUNCH" not in txt:
+              txt = txt.replace(
+                  "</activity>",
+                  launch_filter + "\n        </activity>",
+                  1
+              )
+
+          receivers = """
+                  <receiver
+                      android:name=".AyWidgetProvider"
+                      android:label="Vardiya • Aylık (4x6)"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/widget_ay_info" />
+                  </receiver>
+
+                  <receiver
+                      android:name=".HaftaWidgetProvider"
+                      android:label="Vardiya • Haftalık (4x2)"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/widget_hafta_info" />
+                  </receiver>
+
+                  <receiver
+                      android:name=".BugunWidgetProvider"
+                      android:label="Vardiya • Bugün (2x2)"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/widget_bugun_info" />
+                  </receiver>
+          """
+
+          if "AyWidgetProvider" not in txt:
+              txt = txt.replace("</application>", receivers + "\n    </application>", 1)
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          PY
+
       - name: Paketleri Yukle
         run: flutter pub get
 
