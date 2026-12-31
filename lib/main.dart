@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -85,7 +87,6 @@ extension ShiftTypeExt on ShiftType {
     }
   }
 
-  // Canlı vurgu rengi
   Color get accentColor {
     switch (this) {
       case ShiftType.sabah:
@@ -99,7 +100,6 @@ extension ShiftTypeExt on ShiftType {
     }
   }
 
-  // Yarı saydam cam kapsül arka planı
   Color get pillBg => accentColor.withAlpha(36);
   Color get pillBorder => accentColor.withAlpha(115);
 
@@ -142,7 +142,9 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
+  static const String _androidPackage = 'com.vardiya.takvim.vardiya_takvimi';
+
   static const List<String> _monthsTr = [
     'Ocak',
     'Şubat',
@@ -214,7 +216,21 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_isLoading) {
+      _syncHomeWidgets();
+    }
   }
 
   String _dateKey(DateTime d) {
@@ -252,6 +268,8 @@ class _HomeShellState extends State<HomeShell> {
       }
       _isLoading = false;
     });
+
+    await _syncHomeWidgets();
   }
 
   Future<void> _saveData() async {
@@ -261,6 +279,254 @@ class _HomeShellState extends State<HomeShell> {
     await prefs.setString('overtime', jsonEncode(_overtimeHours));
     await prefs.setString('anchorDate', _anchorDate.toIso8601String());
     await prefs.setInt('dailyShiftHours', _dailyShiftHours);
+    await _syncHomeWidgets();
+  }
+
+  Future<void> _syncHomeWidgets() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await HomeWidget.saveWidgetData<String>(
+          'anchorDate', _anchorDate.toIso8601String());
+      await HomeWidget.saveWidgetData<String>(
+          'overrides', jsonEncode(_overrides));
+      await HomeWidget.saveWidgetData<String>('notes', jsonEncode(_notes));
+      await HomeWidget.saveWidgetData<String>(
+          'overtime', jsonEncode(_overtimeHours));
+      await HomeWidget.saveWidgetData<int>('dailyShiftHours', _dailyShiftHours);
+
+      await Future.wait([
+        HomeWidget.updateWidget(
+          androidName: 'AyWidgetProvider',
+          qualifiedAndroidName: '$_androidPackage.AyWidgetProvider',
+        ),
+        HomeWidget.updateWidget(
+          androidName: 'HaftaWidgetProvider',
+          qualifiedAndroidName: '$_androidPackage.HaftaWidgetProvider',
+        ),
+        HomeWidget.updateWidget(
+          androidName: 'BugunWidgetProvider',
+          qualifiedAndroidName: '$_androidPackage.BugunWidgetProvider',
+        ),
+      ]);
+    } catch (_) {
+      // Widget henüz kurulu değilse sessizce geç
+    }
+  }
+
+  Future<void> _pinHomeWidget(String providerClassName, String title) async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _syncHomeWidgets();
+      final supported = await HomeWidget.isRequestPinWidgetSupported();
+      if (supported == true) {
+        await HomeWidget.requestPinWidget(
+          name: providerClassName,
+          androidName: providerClassName,
+          qualifiedAndroidName: '$_androidPackage.$providerClassName',
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '$title için ana ekrana ekleme penceresi açıldı.',
+              ),
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Cihazınız tek dokunuşla eklemeyi desteklemiyor. Ana ekrana basılı tutup Widgetlar menüsünden ekleyebilirsiniz.',
+              ),
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ana ekrana basılı tutup Widgetlar menüsünden Vardiya Takvimi widget\'ını seçebilirsiniz.',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  void _openWidgetGallerySheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: CockpitColors.surface,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Row(
+                children: [
+                  Icon(Icons.widgets_rounded,
+                      color: CockpitColors.skyAccent, size: 22),
+                  SizedBox(width: 8),
+                  Text(
+                    'Ana Ekran Widget\'ları',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: CockpitColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Eklemek istediğiniz widget boyutunu seçin. Ayrıca telefonun ana ekranına basılı tutup Widgetlar bölümünden de ekleyebilirsiniz.',
+                style: TextStyle(color: CockpitColors.textMuted, fontSize: 12.5),
+              ),
+              const SizedBox(height: 16),
+              _widgetOptionCard(
+                sizeBadge: '4x6',
+                title: 'Aylık Vardiya Takvimi',
+                subtitle: 'Tüm ayı, vardiyaları ve notları tek bakışta görün.',
+                icon: Icons.calendar_view_month_rounded,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pinHomeWidget('AyWidgetProvider', '4x6 Ay Widget');
+                },
+              ),
+              const SizedBox(height: 10),
+              _widgetOptionCard(
+                sizeBadge: '4x2',
+                title: 'Haftalık Vardiya Şeridi',
+                subtitle: 'İçinde bulunduğunuz haftanın 7 günlük vardiya planı.',
+                icon: Icons.view_week_rounded,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pinHomeWidget('HaftaWidgetProvider', '4x2 Hafta Widget');
+                },
+              ),
+              const SizedBox(height: 10),
+              _widgetOptionCard(
+                sizeBadge: '2x2',
+                title: 'Bugün Vardiya Özeti',
+                subtitle: 'Bugünün vardiyası, saati, notu ve yarınki görev.',
+                icon: Icons.today_rounded,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pinHomeWidget('BugunWidgetProvider', '2x2 Bugün Widget');
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _widgetOptionCard({
+    required String sizeBadge,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: CockpitColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: CockpitColors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: CockpitColors.skyAccent.withAlpha(28),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: CockpitColors.skyAccent.withAlpha(110)),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 18, color: CockpitColors.skyAccent),
+                Text(
+                  sizeBadge,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: CockpitColors.skyAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: CockpitColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: CockpitColors.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton(
+            onPressed: onTap,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: CockpitColors.skyAccent,
+              foregroundColor: CockpitColors.bg,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text(
+              'Ekle',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   ShiftType _autoShiftForDate(DateTime date) {
@@ -292,7 +558,6 @@ class _HomeShellState extends State<HomeShell> {
     });
   }
 
-  // Direkt Yıl ve Ay Seçici
   Future<void> _openMonthYearPicker() async {
     int pickedYear = _currentMonth.year;
     final now = DateTime.now();
@@ -810,7 +1075,6 @@ class _HomeShellState extends State<HomeShell> {
           ],
         ),
       ),
-      // Telefonun geri/ana sayfa tuşlarıyla çakışmayı önleyen SafeArea alt bar
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
@@ -895,12 +1159,10 @@ class _HomeShellState extends State<HomeShell> {
 
     return Column(
       children: [
-        // Minimal Kokpit Üst Başlık
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 14, 8),
           child: Row(
             children: [
-              // Dokunulabilir Ay & Yıl Başlığı
               Expanded(
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
@@ -952,7 +1214,6 @@ class _HomeShellState extends State<HomeShell> {
                   ),
                 ),
               ),
-              // Sağ Aksiyon Kapsülü (Hızlı Boya + Ara + Bugün)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 decoration: BoxDecoration(
@@ -964,11 +1225,20 @@ class _HomeShellState extends State<HomeShell> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     IconButton(
+                      icon: const Icon(Icons.widgets_rounded,
+                          size: 19, color: CockpitColors.skyAccent),
+                      onPressed: _openWidgetGallerySheet,
+                      tooltip: 'Ana Ekran Widgetları',
+                      constraints:
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
+                      padding: EdgeInsets.zero,
+                    ),
+                    IconButton(
                       icon: Icon(
                         _isPaintMode
                             ? Icons.check_circle_rounded
                             : Icons.brush_rounded,
-                        size: 20,
+                        size: 19,
                         color: _isPaintMode
                             ? CockpitColors.skyAccent
                             : CockpitColors.textPrimary,
@@ -983,25 +1253,25 @@ class _HomeShellState extends State<HomeShell> {
                       },
                       tooltip: 'Hızlı Boyama',
                       constraints:
-                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                     ),
                     IconButton(
                       icon: const Icon(Icons.search_rounded,
-                          size: 20, color: CockpitColors.textPrimary),
+                          size: 19, color: CockpitColors.textPrimary),
                       onPressed: _openSearchDialog,
                       tooltip: 'Not Ara',
                       constraints:
-                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                     ),
                     IconButton(
                       icon: const Icon(Icons.today_rounded,
-                          size: 20, color: CockpitColors.skyAccent),
+                          size: 19, color: CockpitColors.skyAccent),
                       onPressed: _goToToday,
                       tooltip: 'Bugüne Git',
                       constraints:
-                          const BoxConstraints(minWidth: 38, minHeight: 38),
+                          const BoxConstraints(minWidth: 36, minHeight: 36),
                       padding: EdgeInsets.zero,
                     ),
                   ],
@@ -1011,7 +1281,6 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
 
-        // Havacılık Durum Şeridi (Bugün & Yarın Özeti)
         if (!_isPaintMode)
           Container(
             margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
@@ -1055,7 +1324,6 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
 
-        // Hızlı Boyama Çubuğu
         if (_isPaintMode)
           Container(
             margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
@@ -1128,7 +1396,6 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ),
 
-        // Haftanın Günleri Başlığı
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 10),
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1159,7 +1426,6 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
 
-        // Takvim Izgarası (Sola/Sağa kaydırmalı)
         Expanded(
           child: GestureDetector(
             onHorizontalDragEnd: (details) {
@@ -1236,7 +1502,6 @@ class _HomeShellState extends State<HomeShell> {
                                     : null,
                                 child: Column(
                                   children: [
-                                    // Gün Numarası
                                     Text(
                                       '$dayNum',
                                       style: TextStyle(
@@ -1250,7 +1515,6 @@ class _HomeShellState extends State<HomeShell> {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    // Minimal Renkli Cam Vardiya Kapsülü
                                     Container(
                                       width: double.infinity,
                                       padding: const EdgeInsets.symmetric(
@@ -1678,6 +1942,63 @@ class _HomeShellState extends State<HomeShell> {
                     ],
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: CockpitColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: CockpitColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.widgets_rounded,
+                      size: 18, color: CockpitColors.skyAccent),
+                  SizedBox(width: 8),
+                  Text(
+                    'Ana Ekran Widget\'ları',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Takviminizi doğrudan telefonun ana ekranına ekleyin.',
+                style: TextStyle(color: CockpitColors.textMuted, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
+              _widgetOptionCard(
+                sizeBadge: '4x6',
+                title: 'Aylık Takvim',
+                subtitle: 'Tüm ayın vardiya görünümü',
+                icon: Icons.calendar_view_month_rounded,
+                onTap: () =>
+                    _pinHomeWidget('AyWidgetProvider', '4x6 Ay Widget'),
+              ),
+              const SizedBox(height: 8),
+              _widgetOptionCard(
+                sizeBadge: '4x2',
+                title: 'Haftalık Görünüm',
+                subtitle: '7 günlük vardiya şeridi',
+                icon: Icons.view_week_rounded,
+                onTap: () =>
+                    _pinHomeWidget('HaftaWidgetProvider', '4x2 Hafta Widget'),
+              ),
+              const SizedBox(height: 8),
+              _widgetOptionCard(
+                sizeBadge: '2x2',
+                title: 'Bugün',
+                subtitle: 'Günlük vardiya ve yarın özeti',
+                icon: Icons.today_rounded,
+                onTap: () =>
+                    _pinHomeWidget('BugunWidgetProvider', '2x2 Bugün Widget'),
               ),
             ],
           ),
