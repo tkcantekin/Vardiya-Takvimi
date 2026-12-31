@@ -47,9 +47,18 @@ jobs:
           cat << 'EOF' > android/app/src/main/res/drawable/widget_bg.xml
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#101826" />
+              <solid android:color="#080D16" />
               <stroke android:width="1dp" android:color="#1E2D45" />
               <corners android:radius="18dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_card_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#101826" />
+              <stroke android:width="0.8dp" android:color="#1E2D45" />
+              <corners android:radius="14dp" />
           </shape>
           EOF
 
@@ -58,6 +67,33 @@ jobs:
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#2238BDF8" />
               <stroke android:width="1dp" android:color="#9938BDF8" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_cell_yillik.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#3234D399" />
+              <stroke android:width="1dp" android:color="#BF34D399" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_cell_mazeret.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#32A78BFA" />
+              <stroke android:width="1dp" android:color="#BFA78BFA" />
+              <corners android:radius="8dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_cell_idari.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#32F472B6" />
+              <stroke android:width="1dp" android:color="#BFF472B6" />
               <corners android:radius="8dp" />
           </shape>
           EOF
@@ -144,14 +180,15 @@ jobs:
           cat << 'EOF' > android/app/src/main/res/xml/widget_ay_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/ay_widget" android:minWidth="250dp" android:minHeight="390dp"
-              android:targetCellWidth="4" android:targetCellHeight="6" android:resizeMode="horizontal|vertical"
+              android:initialLayout="@layout/ay_widget" android:minWidth="250dp" android:minHeight="180dp"
+              android:minResizeWidth="180dp" android:minResizeHeight="150dp"
+              android:targetCellWidth="4" android:targetCellHeight="3" android:resizeMode="horizontal|vertical"
               android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" />
           EOF
 
           cat << 'EOF' > android/app/src/main/res/layout/bugun_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="12dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_bg" android:orientation="vertical" android:padding="12dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                   <TextView android:id="@+id/tv_date" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="31 Ara" android:textColor="#94A3B8" android:textSize="11sp" android:textStyle="bold" />
                   <TextView android:id="@+id/tv_code" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AM OPS" android:textColor="#38BDF8" android:textSize="9.5sp" android:textStyle="bold" />
@@ -168,7 +205,7 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/hafta_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="10dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_card_bg" android:orientation="vertical" android:padding="10dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="2dp" android:paddingRight="2dp">
                   <TextView android:id="@+id/tv_week_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="Bu Hafta" android:textColor="#F1F5F9" android:textSize="12sp" android:textStyle="bold" />
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WEEKLY ROSTER" android:textColor="#38BDF8" android:textSize="9.5sp" android:textStyle="bold" />
@@ -189,36 +226,46 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/ay_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="10dp">
-              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="4dp" android:paddingRight="4dp" android:paddingBottom="6dp">
-                  <TextView android:id="@+id/tv_month_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="Aralık 2026" android:textColor="#F1F5F9" android:textSize="15sp" android:textStyle="bold" />
-                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FLIGHT OPS" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="7dp">
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_card_bg" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="10dp" android:paddingTop="5dp" android:paddingRight="10dp" android:paddingBottom="5dp">
+                  <TextView android:id="@+id/tv_today_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:gravity="start" android:maxLines="1" android:text="Bugün: Akşam" android:textColor="#FB923C" android:textSize="11sp" android:textStyle="bold" />
+                  <TextView android:layout_width="1dp" android:layout_height="11dp" android:layout_marginLeft="6dp" android:layout_marginRight="6dp" android:background="#1E2D45" />
+                  <TextView android:id="@+id/tv_tomorrow_status" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:gravity="end" android:maxLines="1" android:text="Yarın: Gece" android:textColor="#60A5FA" android:textSize="11sp" android:textStyle="bold" />
               </LinearLayout>
-              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingBottom="4dp">
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Pzt" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Sal" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Çar" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Per" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Cum" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Cmt" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
-                  <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Paz" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
+              <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="5dp" android:layout_weight="1" android:background="@drawable/widget_card_bg" android:orientation="vertical">
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingLeft="3dp" android:paddingTop="5dp" android:paddingRight="3dp" android:paddingBottom="5dp">
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Pzt" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Sal" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Çar" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Per" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Cum" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Cmt" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
+                      <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Paz" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
+                  </LinearLayout>
+                  <TextView android:layout_width="match_parent" android:layout_height="0.8dp" android:background="#1E2D45" />
+                  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:padding="2dp">
+                      <LinearLayout android:id="@+id/row_0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                      <TextView android:id="@+id/div_0" android:layout_width="match_parent" android:layout_height="0.6dp" android:background="#1E2D45" />
+                      <LinearLayout android:id="@+id/row_1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                      <TextView android:id="@+id/div_1" android:layout_width="match_parent" android:layout_height="0.6dp" android:background="#1E2D45" />
+                      <LinearLayout android:id="@+id/row_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                      <TextView android:id="@+id/div_2" android:layout_width="match_parent" android:layout_height="0.6dp" android:background="#1E2D45" />
+                      <LinearLayout android:id="@+id/row_3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                      <TextView android:id="@+id/div_3" android:layout_width="match_parent" android:layout_height="0.6dp" android:background="#1E2D45" />
+                      <LinearLayout android:id="@+id/row_4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                      <TextView android:id="@+id/div_4" android:layout_width="match_parent" android:layout_height="0.6dp" android:background="#1E2D45" />
+                      <LinearLayout android:id="@+id/row_5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
+                  </LinearLayout>
               </LinearLayout>
-              <TextView android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="4dp" android:background="#1E2D45" />
-              <LinearLayout android:id="@+id/row_0" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
-              <LinearLayout android:id="@+id/row_1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
-              <LinearLayout android:id="@+id/row_2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
-              <LinearLayout android:id="@+id/row_3" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
-              <LinearLayout android:id="@+id/row_4" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
-              <LinearLayout android:id="@+id/row_5" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" />
           </LinearLayout>
           EOF
 
           cat << 'EOF' > android/app/src/main/res/layout/widget_month_cell.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cell_root" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="1dp" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical" android:paddingLeft="0.5dp" android:paddingTop="2dp" android:paddingRight="0.5dp" android:paddingBottom="2dp">
-              <TextView android:id="@+id/tv_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" />
-              <TextView android:id="@+id/tv_shift" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/widget_pill_sabah" android:gravity="center" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="Sabah" android:textColor="#FBBF24" android:textSize="7.5sp" android:textStyle="bold" />
-              <TextView android:id="@+id/tv_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:text="" android:textColor="#F1F5F9" android:textSize="7.5sp" android:visibility="gone" />
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cell_root" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="0.8dp" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:paddingLeft="1dp" android:paddingTop="1dp" android:paddingRight="1dp" android:paddingBottom="1dp">
+              <TextView android:id="@+id/tv_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="#F1F5F9" android:textSize="10.5sp" android:textStyle="bold" />
+              <TextView android:id="@+id/tv_shift" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1.5dp" android:background="@drawable/widget_pill_sabah" android:gravity="center" android:maxLines="1" android:paddingTop="1.5dp" android:paddingBottom="1.5dp" android:text="Sabah" android:textColor="#FBBF24" android:textSize="7.5sp" android:textStyle="bold" />
+              <TextView android:id="@+id/tv_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0.5dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:text="" android:textColor="#F1F5F9" android:textSize="6.5sp" android:visibility="gone" />
           </LinearLayout>
           EOF
 
@@ -231,7 +278,7 @@ jobs:
           import java.util.Locale
           import java.util.TimeZone
 
-          data class ShiftMeta(val key: String, val label: String, val aviationCode: String, val timeRange: String, val accentColor: Int, val pillDrawableRes: Int)
+          data class ShiftMeta(val key: String, val label: String, val aviationCode: String, val timeRange: String, val accentColor: Int, val pillDrawableRes: Int, val cellFillRes: Int)
 
           object ShiftHelper {
               val monthsTr = arrayOf("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
@@ -240,13 +287,13 @@ jobs:
               private val cycle = arrayOf("sabah", "sabah", "aksam", "aksam", "gece", "gece", "izin", "izin")
 
               fun metaForKey(key: String): ShiftMeta = when (key) {
-                  "aksam" -> ShiftMeta("aksam", "Akşam", "PM OPS", "16:00 - 00:00", 0xFFFB923C.toInt(), R.drawable.widget_pill_aksam)
-                  "gece" -> ShiftMeta("gece", "Gece", "NIGHT OPS", "00:00 - 08:00", 0xFF60A5FA.toInt(), R.drawable.widget_pill_gece)
-                  "izin" -> ShiftMeta("izin", "İzin", "OFF DUTY", "Dinlenme / İstirahat", 0xFF2DD4BF.toInt(), R.drawable.widget_pill_izin)
-                  "yillikIzin" -> ShiftMeta("yillikIzin", "Yıllık", "ANNUAL LEAVE", "Yıllık İzin", 0xFF34D399.toInt(), R.drawable.widget_pill_yillik)
-                  "mazeretIzin" -> ShiftMeta("mazeretIzin", "Mazeret", "EXCUSE LEAVE", "Mazeret İzni", 0xFFA78BFA.toInt(), R.drawable.widget_pill_mazeret)
-                  "idariIzin" -> ShiftMeta("idariIzin", "İdari", "ADMIN LEAVE", "İdari İzin", 0xFFF472B6.toInt(), R.drawable.widget_pill_idari)
-                  else -> ShiftMeta("sabah", "Sabah", "AM OPS", "08:00 - 16:00", 0xFFFBBF24.toInt(), R.drawable.widget_pill_sabah)
+                  "aksam" -> ShiftMeta("aksam", "Akşam", "PM OPS", "16:00 - 00:00", 0xFFFB923C.toInt(), R.drawable.widget_pill_aksam, 0)
+                  "gece" -> ShiftMeta("gece", "Gece", "NIGHT OPS", "00:00 - 08:00", 0xFF60A5FA.toInt(), R.drawable.widget_pill_gece, 0)
+                  "izin" -> ShiftMeta("izin", "İzin", "OFF DUTY", "Dinlenme / İstirahat", 0xFF2DD4BF.toInt(), R.drawable.widget_pill_izin, 0)
+                  "yillikIzin" -> ShiftMeta("yillikIzin", "Yıllık", "ANNUAL LEAVE", "Yıllık İzin", 0xFF34D399.toInt(), R.drawable.widget_pill_yillik, R.drawable.widget_cell_yillik)
+                  "mazeretIzin" -> ShiftMeta("mazeretIzin", "Mazeret", "EXCUSE LEAVE", "Mazeret İzni", 0xFFA78BFA.toInt(), R.drawable.widget_pill_mazeret, R.drawable.widget_cell_mazeret)
+                  "idariIzin" -> ShiftMeta("idariIzin", "İdari", "ADMIN LEAVE", "İdari İzin", 0xFFF472B6.toInt(), R.drawable.widget_pill_idari, R.drawable.widget_cell_idari)
+                  else -> ShiftMeta("sabah", "Sabah", "AM OPS", "08:00 - 16:00", 0xFFFBBF24.toInt(), R.drawable.widget_pill_sabah, 0)
               }
 
               fun dateKey(y: Int, m: Int, d: Int) = String.format(Locale.US, "%04d-%02d-%02d", y, m, d)
@@ -367,7 +414,12 @@ jobs:
                               setTextViewText(R.id.tv_shift, meta.label)
                               setTextColor(R.id.tv_shift, meta.accentColor)
                               setInt(R.id.tv_shift, "setBackgroundResource", meta.pillDrawableRes)
-                              setInt(R.id.cell_root, "setBackgroundResource", if (isToday) R.drawable.widget_today_cell_bg else 0)
+                              val bgRes = when {
+                                  meta.cellFillRes != 0 -> meta.cellFillRes
+                                  isToday -> R.drawable.widget_today_cell_bg
+                                  else -> 0
+                              }
+                              setInt(R.id.cell_root, "setBackgroundResource", bgRes)
                               if (note.isNotEmpty()) { setViewVisibility(R.id.tv_note, View.VISIBLE); setTextViewText(R.id.tv_note, "• $note") }
                               else setViewVisibility(R.id.tv_note, View.GONE)
                           }
@@ -399,19 +451,29 @@ jobs:
                   val notes = ShiftHelper.parseJsonObject(widgetData.getString("notes", null))
                   val now = Calendar.getInstance()
                   val year = now.get(Calendar.YEAR); val month1 = now.get(Calendar.MONTH) + 1; val todayD = now.get(Calendar.DAY_OF_MONTH)
+                  val todayMeta = ShiftHelper.shiftForDate(year, month1, todayD, anchor, overrides)
+                  val tom = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+                  val tomMeta = ShiftHelper.shiftForDate(tom.get(Calendar.YEAR), tom.get(Calendar.MONTH) + 1, tom.get(Calendar.DAY_OF_MONTH), anchor, overrides)
+
                   val first = Calendar.getInstance().apply { set(year, month1 - 1, 1) }
                   val leading = ShiftHelper.mondayIndex(first)
                   val days = first.getActualMaximum(Calendar.DAY_OF_MONTH)
                   val weeks = ceil((leading + days) / 7.0).toInt()
                   val rows = intArrayOf(R.id.row_0, R.id.row_1, R.id.row_2, R.id.row_3, R.id.row_4, R.id.row_5)
+                  val divs = intArrayOf(R.id.div_0, R.id.div_1, R.id.div_2, R.id.div_3, R.id.div_4)
 
                   appWidgetIds.forEach { id ->
                       val views = RemoteViews(context.packageName, R.layout.ay_widget)
                       views.setOnClickPendingIntent(R.id.widget_root, HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
-                      views.setTextViewText(R.id.tv_month_title, "${ShiftHelper.monthsTr[month1 - 1]} $year")
+                      views.setTextViewText(R.id.tv_today_status, "Bugün: ${todayMeta.label}")
+                      views.setTextColor(R.id.tv_today_status, todayMeta.accentColor)
+                      views.setTextViewText(R.id.tv_tomorrow_status, "Yarın: ${tomMeta.label}")
+                      views.setTextColor(R.id.tv_tomorrow_status, tomMeta.accentColor)
+
                       for (w in 0..5) {
                           val rid = rows[w]
                           views.removeAllViews(rid)
+                          if (w > 0) views.setViewVisibility(divs[w - 1], if (w >= weeks) View.GONE else View.VISIBLE)
                           if (w >= weeks) { views.setViewVisibility(rid, View.GONE); continue }
                           views.setViewVisibility(rid, View.VISIBLE)
                           for (col in 0..6) {
@@ -429,11 +491,16 @@ jobs:
                                   cell.setViewVisibility(R.id.tv_day, View.VISIBLE)
                                   cell.setViewVisibility(R.id.tv_shift, View.VISIBLE)
                                   cell.setTextViewText(R.id.tv_day, day.toString())
-                                  cell.setTextColor(R.id.tv_day, if (isToday) 0xFF38BDF8.toInt() else 0xFFF1F5F9.toInt())
+                                  cell.setTextColor(R.id.tv_day, if (isToday) 0xFF38BDF8.toInt() else if (meta.cellFillRes != 0) meta.accentColor else 0xFFF1F5F9.toInt())
                                   cell.setTextViewText(R.id.tv_shift, meta.label)
                                   cell.setTextColor(R.id.tv_shift, meta.accentColor)
                                   cell.setInt(R.id.tv_shift, "setBackgroundResource", meta.pillDrawableRes)
-                                  cell.setInt(R.id.cell_root, "setBackgroundResource", if (isToday) R.drawable.widget_today_cell_bg else 0)
+                                  val bgRes = when {
+                                      meta.cellFillRes != 0 -> meta.cellFillRes
+                                      isToday -> R.drawable.widget_today_cell_bg
+                                      else -> 0
+                                  }
+                                  cell.setInt(R.id.cell_root, "setBackgroundResource", bgRes)
                                   if (note.isNotEmpty()) { cell.setViewVisibility(R.id.tv_note, View.VISIBLE); cell.setTextViewText(R.id.tv_note, "• $note") }
                                   else cell.setViewVisibility(R.id.tv_note, View.GONE)
                               }
@@ -870,7 +937,7 @@ jobs:
               txt = txt.replace("</activity>", lf + "\n        </activity>", 1)
 
           comp = """
-                  <receiver android:name=".AyWidgetProvider" android:label="Vardiya • Aylık (4x6)" android:exported="true">
+                  <receiver android:name=".AyWidgetProvider" android:label="Vardiya • Aylık (4x3)" android:exported="true">
                       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
                       <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ay_info" />
                   </receiver>
