@@ -25,6 +25,9 @@ class CockpitColors {
   static const Color skyAccent = Color(0xFF38BDF8);
   static const Color textPrimary = Color(0xFFF1F5F9);
   static const Color textMuted = Color(0xFF94A3B8);
+  static const Color holidayFill = Color(0x55E11D48);
+  static const Color holidayBorder = Color(0xFFFB7185);
+  static const Color holidayText = Color(0xFFFFCDD5);
 }
 
 enum ShiftType { sabah, aksam, gece, izin }
@@ -74,6 +77,84 @@ extension ShiftTypeExt on ShiftType {
       if (v.name == key) return v;
     }
     return null;
+  }
+}
+
+class HolidayInfo {
+  final String shortName;
+  final String fullName;
+  const HolidayInfo(this.shortName, this.fullName);
+}
+
+class TurkeyHolidays {
+  static const Map<String, HolidayInfo> _dated = {
+    // 2026
+    '2026-03-19': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
+    '2026-03-20': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
+    '2026-03-21': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
+    '2026-03-22': HolidayInfo('Ramazan 3', 'Ramazan Bayramı 3. Gün'),
+    '2026-05-26': HolidayInfo('Arife', 'Kurban Bayramı Arifesi (Yarım Gün)'),
+    '2026-05-27': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
+    '2026-05-28': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
+    '2026-05-29': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
+    '2026-05-30': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
+    // 2027
+    '2027-03-08': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
+    '2027-03-09': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
+    '2027-03-10': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
+    '2027-03-11': HolidayInfo('Ramazan 3', 'Ramazan Bayramı 3. Gün'),
+    '2027-05-15': HolidayInfo('Arife', 'Kurban Bayramı Arifesi (Yarım Gün)'),
+    '2027-05-16': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
+    '2027-05-17': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
+    '2027-05-18': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
+    '2027-05-19': HolidayInfo('19 Mayıs/K4', '19 Mayıs & Kurban Bayramı 4. Gün'),
+    // 2028
+    '2028-02-25': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
+    '2028-02-26': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
+    '2028-02-27': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
+    '2028-02-28': HolidayInfo('Ramazan 3', 'Ramazan Bayramı 3. Gün'),
+    '2028-05-04': HolidayInfo('Arife', 'Kurban Bayramı Arifesi (Yarım Gün)'),
+    '2028-05-05': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
+    '2028-05-06': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
+    '2028-05-07': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
+    '2028-05-08': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
+    // 2029
+    '2029-02-13': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
+    '2029-02-14': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
+    '2029-02-15': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
+    '2029-02-16': HolidayInfo('Ramazan 3', 'Ramazan Bayramı 3. Gün'),
+    '2029-04-23': HolidayInfo('23 Nisan', '23 Nisan & Kurban Bayramı Arifesi'),
+    '2029-04-24': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
+    '2029-04-25': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
+    '2029-04-26': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
+    '2029-04-27': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
+    // 2030
+    '2030-02-03': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
+    '2030-02-04': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
+    '2030-02-05': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
+    '2030-02-06': HolidayInfo('Ramazan 3', 'Ramazan Bayramı 3. Gün'),
+    '2030-04-12': HolidayInfo('Arife', 'Kurban Bayramı Arifesi (Yarım Gün)'),
+    '2030-04-13': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
+    '2030-04-14': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
+    '2030-04-15': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
+    '2030-04-16': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
+  };
+
+  static const Map<String, HolidayInfo> _fixed = {
+    '01-01': HolidayInfo('Yılbaşı', 'Yılbaşı Tatili'),
+    '04-23': HolidayInfo('23 Nisan', 'Ulusal Egemenlik ve Çocuk Bayramı'),
+    '05-01': HolidayInfo('1 Mayıs', 'Emek ve Dayanışma Günü'),
+    '05-19': HolidayInfo('19 Mayıs', 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı'),
+    '07-15': HolidayInfo('15 Temmuz', 'Demokrasi ve Millî Birlik Günü'),
+    '08-30': HolidayInfo('30 Ağustos', 'Zafer Bayramı'),
+    '10-28': HolidayInfo('28 Ekm 1/2', 'Cumhuriyet Bayramı Arifesi (Yarım Gün)'),
+    '10-29': HolidayInfo('29 Ekim', 'Cumhuriyet Bayramı'),
+  };
+
+  static HolidayInfo? forDate(DateTime d) {
+    final m = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return _dated['${d.year}-$m-$day'] ?? _fixed['$m-$day'];
   }
 }
 
@@ -195,8 +276,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Map<String, String> _overrides = {};
   Map<String, String> _notes = {};
   List<AlarmItem> _alarms = [];
-  bool _isPaintMode = false;
-  ShiftType? _paintShift;
   bool _isLoading = true;
   Offset? _dragStart;
   AlarmItem? _ringingAlarm;
@@ -379,7 +458,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     setState(() {
       _currentMonth = DateTime(now.year, now.month, 1);
       _selectedTab = 0;
-      _isPaintMode = false;
     });
   }
 
@@ -573,21 +651,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Future<void> _onDayTap(DateTime date) async {
     final key = _dateKey(date);
-    if (_isPaintMode) {
-      setState(() {
-        if (_paintShift == null) {
-          _overrides.remove(key);
-        } else {
-          _overrides[key] = _paintShift!.keyName;
-        }
-      });
-      await _saveData();
-      return;
-    }
-
     final noteCtrl = TextEditingController(text: _notes[key] ?? '');
     ShiftType selectedShift = _shiftFor(date);
     bool useAuto = !_overrides.containsKey(key);
+    final holiday = TurkeyHolidays.forDate(date);
 
     await showModalBottomSheet(
       context: context,
@@ -623,6 +690,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   ]),
                 ),
               ]),
+              if (holiday != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: CockpitColors.holidayFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: CockpitColors.holidayBorder)),
+                  child: Row(children: [
+                    const Icon(Icons.flag_rounded, size: 16, color: CockpitColors.holidayBorder),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('Resmî Tatil: ${holiday.fullName}', style: const TextStyle(color: CockpitColors.holidayText, fontWeight: FontWeight.bold, fontSize: 12.5))),
+                  ]),
+                ),
+              ],
               const SizedBox(height: 16),
               const Text('Vardiyayı Değiştir', style: TextStyle(color: CockpitColors.textMuted, fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
@@ -951,18 +1031,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             boxShadow: [BoxShadow(color: Colors.black.withAlpha(90), blurRadius: 16, offset: const Offset(0, 6))],
           ),
           child: Row(children: [
-            _navBtn(Icons.alarm_rounded, 'Alarm', _selectedTab == 1, () => setState(() { _selectedTab = 1; _isPaintMode = false; })),
-            _navBtn(_isPaintMode ? Icons.check_circle_rounded : Icons.brush_rounded, _isPaintMode ? 'Bitti' : 'Mesai', _isPaintMode, () {
-              setState(() {
-                _selectedTab = 0;
-                _isPaintMode = !_isPaintMode;
-                if (_isPaintMode && _paintShift == null) _paintShift = ShiftType.sabah;
-              });
-            }),
+            _navBtn(Icons.alarm_rounded, 'Alarm', _selectedTab == 1, () => setState(() => _selectedTab = 1)),
             _navBtn(Icons.search_rounded, 'Ara', false, _openSearchDialog),
-            _navBtn(Icons.today_rounded, 'Bugün', _selectedTab == 0 && !_isPaintMode, _goToToday),
+            _navBtn(Icons.today_rounded, 'Bugün', _selectedTab == 0, _goToToday),
             _navBtn(Icons.widgets_rounded, 'Widget', false, _openWidgetSheet),
-            _navBtn(Icons.sticky_note_2_rounded, 'Notlar', _selectedTab == 2, () => setState(() { _selectedTab = 2; _isPaintMode = false; })),
+            _navBtn(Icons.sticky_note_2_rounded, 'Notlar', _selectedTab == 2, () => setState(() => _selectedTab = 2)),
           ]),
         ),
       ),
@@ -985,7 +1058,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             Icon(icon, size: 20, color: c),
             const SizedBox(height: 3),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 10.5, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: c)),
+                style: TextStyle(fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: c)),
           ]),
         ),
       ),
@@ -1000,6 +1073,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final now = DateTime.now();
     final todayShift = _shiftFor(now);
     final tomorrowShift = _shiftFor(now.add(const Duration(days: 1)));
+    final todayHoliday = TurkeyHolidays.forDate(now);
 
     return Column(children: [
       Padding(
@@ -1037,62 +1111,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           ),
         ]),
       ),
-      if (!_isPaintMode)
-        Container(
-          margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(color: CockpitColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: CockpitColors.border)),
-          child: Row(children: [
-            Icon(todayShift.icon, size: 15, color: todayShift.accentColor),
-            const SizedBox(width: 6),
-            Text('Bugün: ${todayShift.label}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: todayShift.accentColor)),
-            const Spacer(),
-            Container(width: 1, height: 12, color: CockpitColors.border),
-            const Spacer(),
-            Text('Yarın: ${tomorrowShift.label}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tomorrowShift.accentColor.withAlpha(220))),
-            const SizedBox(width: 6),
-            Icon(tomorrowShift.icon, size: 14, color: tomorrowShift.accentColor.withAlpha(220)),
-          ]),
-        ),
-      if (_isPaintMode)
-        Container(
-          margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: CockpitColors.surfaceLight, borderRadius: BorderRadius.circular(14), border: Border.all(color: CockpitColors.skyAccent.withAlpha(100))),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Hızlı Mesai Düzenleme — Seçip günlere dokunun', style: TextStyle(fontSize: 11, color: CockpitColors.skyAccent)),
-            const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
-                ...ShiftType.values.map((s) {
-                  final sel = _paintShift == s;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      label: Text(s.label),
-                      selected: sel,
-                      selectedColor: s.pillBg,
-                      backgroundColor: CockpitColors.surface,
-                      side: BorderSide(color: sel ? s.accentColor : CockpitColors.border),
-                      labelStyle: TextStyle(color: sel ? s.accentColor : CockpitColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 12),
-                      onSelected: (_) => setState(() => _paintShift = s),
-                    ),
-                  );
-                }),
-                ChoiceChip(
-                  label: const Text('Otomatik'),
-                  selected: _paintShift == null,
-                  selectedColor: CockpitColors.skyAccent.withAlpha(35),
-                  backgroundColor: CockpitColors.surface,
-                  side: BorderSide(color: _paintShift == null ? CockpitColors.skyAccent : CockpitColors.border),
-                  labelStyle: TextStyle(color: _paintShift == null ? CockpitColors.skyAccent : CockpitColors.textPrimary, fontSize: 12),
-                  onSelected: (_) => setState(() => _paintShift = null),
-                ),
-              ]),
+      Container(
+        margin: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: CockpitColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: CockpitColors.border)),
+        child: Row(children: [
+          Icon(todayShift.icon, size: 15, color: todayShift.accentColor),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              todayHoliday != null ? 'Bugün: ${todayShift.label} (${todayHoliday.shortName})' : 'Bugün: ${todayShift.label}',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: todayShift.accentColor),
             ),
-          ]),
-        ),
+          ),
+          Container(margin: const EdgeInsets.symmetric(horizontal: 10), width: 1, height: 12, color: CockpitColors.border),
+          Text('Yarın: ${tomorrowShift.label}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tomorrowShift.accentColor.withAlpha(220))),
+          const SizedBox(width: 6),
+          Icon(tomorrowShift.icon, size: 14, color: tomorrowShift.accentColor.withAlpha(220)),
+        ]),
+      ),
       Container(
         margin: const EdgeInsets.symmetric(horizontal: 10),
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1143,7 +1181,26 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       final date = DateTime(year, month, dayNum);
                       final shift = _shiftFor(date);
                       final note = _notes[_dateKey(date)];
+                      final holiday = TurkeyHolidays.forDate(date);
                       final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+
+                      BoxDecoration? cellDecoration;
+                      if (holiday != null) {
+                        cellDecoration = BoxDecoration(
+                          color: CockpitColors.holidayFill,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isToday ? CockpitColors.skyAccent : CockpitColors.holidayBorder.withAlpha(190),
+                            width: isToday ? 1.5 : 1,
+                          ),
+                        );
+                      } else if (isToday) {
+                        cellDecoration = BoxDecoration(
+                          color: CockpitColors.skyAccent.withAlpha(22),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: CockpitColors.skyAccent.withAlpha(160)),
+                        );
+                      }
 
                       return Expanded(
                         child: InkWell(
@@ -1152,13 +1209,22 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                           child: Container(
                             margin: const EdgeInsets.all(1),
                             padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 3),
-                            decoration: isToday ? BoxDecoration(color: CockpitColors.skyAccent.withAlpha(22), borderRadius: BorderRadius.circular(10), border: Border.all(color: CockpitColors.skyAccent.withAlpha(160))) : null,
+                            decoration: cellDecoration,
                             child: Column(children: [
-                              Text('$dayNum', style: TextStyle(fontSize: 13, fontWeight: isToday ? FontWeight.bold : FontWeight.w500, color: isToday ? CockpitColors.skyAccent : CockpitColors.textPrimary)),
-                              const SizedBox(height: 4),
+                              Text(
+                                '$dayNum',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: (isToday || holiday != null) ? FontWeight.bold : FontWeight.w500,
+                                  color: isToday
+                                      ? CockpitColors.skyAccent
+                                      : (holiday != null ? CockpitColors.holidayText : CockpitColors.textPrimary),
+                                ),
+                              ),
+                              const SizedBox(height: 3),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+                                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
                                 decoration: BoxDecoration(color: shift.pillBg, borderRadius: BorderRadius.circular(6), border: Border.all(color: shift.pillBorder, width: 0.8)),
                                 child: Center(
                                   child: FittedBox(
@@ -1167,9 +1233,20 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                   ),
                                 ),
                               ),
+                              if (holiday != null) ...[
+                                const SizedBox(height: 2),
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    holiday.shortName,
+                                    maxLines: 1,
+                                    style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: CockpitColors.holidayText),
+                                  ),
+                                ),
+                              ],
                               if (note != null && note.isNotEmpty) ...[
-                                const SizedBox(height: 3),
-                                Flexible(child: Text('• $note', maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w500))),
+                                const SizedBox(height: 2),
+                                Flexible(child: Text('• $note', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w500))),
                               ],
                             ]),
                           ),
