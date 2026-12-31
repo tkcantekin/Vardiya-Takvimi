@@ -477,7 +477,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 value: skipHol, activeThumbColor: C.sky, onChanged: (v) => setS(() => skipHol = v),
               ),
               const SizedBox(height: 6),
-              TextField(controller: noteCtrl, decoration: _inDec('İzin Notu (isteğe bağlı)', hint: 'Örn: Yıllık izin / Aile ziyareti')),
+              TextField(controller: noteCtrl, decoration: _inDec('İzin Notu (isteğe bağlı)', hint: 'Notunuzu buraya yazabilirsiniz...')),
             ],
             const SizedBox(height: 16),
             SizedBox(width: double.infinity, height: 50, child: ElevatedButton(
@@ -667,7 +667,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ),
             ]),
             const SizedBox(height: 16),
-            TextField(controller: noteCtrl, minLines: 3, maxLines: 5, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, decoration: _inDec('Uçuş / Gün Notu', hint: 'Örn: geylan, T/O, yıllık izin...')),
+            TextField(controller: noteCtrl, minLines: 3, maxLines: 5, keyboardType: TextInputType.multiline, textInputAction: TextInputAction.newline, decoration: _inDec('Uçuş / Gün Notu', hint: 'Notunuzu buraya yazabilirsiniz...')),
             const SizedBox(height: 18),
             SizedBox(width: double.infinity, height: 50, child: ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: C.sky, foregroundColor: C.bg, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
