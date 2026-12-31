@@ -81,14 +81,12 @@ extension ShiftTypeExt on ShiftType {
 }
 
 class HolidayInfo {
-  final String shortName;
-  final String fullName;
+  final String shortName, fullName;
   const HolidayInfo(this.shortName, this.fullName);
 }
 
 class TurkeyHolidays {
   static const Map<String, HolidayInfo> _dated = {
-    // 2026
     '2026-03-19': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
     '2026-03-20': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
     '2026-03-21': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
@@ -98,7 +96,6 @@ class TurkeyHolidays {
     '2026-05-28': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
     '2026-05-29': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
     '2026-05-30': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
-    // 2027
     '2027-03-08': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
     '2027-03-09': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
     '2027-03-10': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
@@ -107,8 +104,7 @@ class TurkeyHolidays {
     '2027-05-16': HolidayInfo('Kurban 1', 'Kurban Bayramı 1. Gün'),
     '2027-05-17': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
     '2027-05-18': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
-    '2027-05-19': HolidayInfo('19 Mayıs/K4', '19 Mayıs & Kurban Bayramı 4. Gün'),
-    // 2028
+    '2027-05-19': HolidayInfo('19 May/K4', '19 Mayıs & Kurban Bayramı 4. Gün'),
     '2028-02-25': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
     '2028-02-26': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
     '2028-02-27': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
@@ -118,7 +114,6 @@ class TurkeyHolidays {
     '2028-05-06': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
     '2028-05-07': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
     '2028-05-08': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
-    // 2029
     '2029-02-13': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
     '2029-02-14': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
     '2029-02-15': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
@@ -128,7 +123,6 @@ class TurkeyHolidays {
     '2029-04-25': HolidayInfo('Kurban 2', 'Kurban Bayramı 2. Gün'),
     '2029-04-26': HolidayInfo('Kurban 3', 'Kurban Bayramı 3. Gün'),
     '2029-04-27': HolidayInfo('Kurban 4', 'Kurban Bayramı 4. Gün'),
-    // 2030
     '2030-02-03': HolidayInfo('Arife', 'Ramazan Bayramı Arifesi (Yarım Gün)'),
     '2030-02-04': HolidayInfo('Ramazan 1', 'Ramazan Bayramı 1. Gün'),
     '2030-02-05': HolidayInfo('Ramazan 2', 'Ramazan Bayramı 2. Gün'),
@@ -145,9 +139,9 @@ class TurkeyHolidays {
     '04-23': HolidayInfo('23 Nisan', 'Ulusal Egemenlik ve Çocuk Bayramı'),
     '05-01': HolidayInfo('1 Mayıs', 'Emek ve Dayanışma Günü'),
     '05-19': HolidayInfo('19 Mayıs', 'Atatürk\'ü Anma, Gençlik ve Spor Bayramı'),
-    '07-15': HolidayInfo('15 Temmuz', 'Demokrasi ve Millî Birlik Günü'),
-    '08-30': HolidayInfo('30 Ağustos', 'Zafer Bayramı'),
-    '10-28': HolidayInfo('28 Ekm 1/2', 'Cumhuriyet Bayramı Arifesi (Yarım Gün)'),
+    '07-15': HolidayInfo('15 Tem', 'Demokrasi ve Millî Birlik Günü'),
+    '08-30': HolidayInfo('30 Ağu', 'Zafer Bayramı'),
+    '10-28': HolidayInfo('Arife', 'Cumhuriyet Bayramı Arifesi (Yarım Gün)'),
     '10-29': HolidayInfo('29 Ekim', 'Cumhuriyet Bayramı'),
   };
 
@@ -159,9 +153,10 @@ class TurkeyHolidays {
 }
 
 class AlarmItem {
-  final int id, hour, minute;
-  final String label, repeatMode, challenge;
-  final bool enabled;
+  final int id, hour, minute, snoozeMinutes;
+  final String label, repeatMode, challenge, soundUri, soundTitle;
+  final bool enabled, vibrate;
+  final List<int> days; // 1=Pzt..7=Paz
 
   const AlarmItem({
     required this.id,
@@ -171,6 +166,11 @@ class AlarmItem {
     required this.enabled,
     required this.repeatMode,
     required this.challenge,
+    this.days = const [1, 2, 3, 4, 5],
+    this.soundUri = '',
+    this.soundTitle = 'Varsayılan Alarm Sesi',
+    this.vibrate = true,
+    this.snoozeMinutes = 5,
   });
 
   AlarmItem copyWith({bool? enabled}) => AlarmItem(
@@ -181,6 +181,11 @@ class AlarmItem {
         enabled: enabled ?? this.enabled,
         repeatMode: repeatMode,
         challenge: challenge,
+        days: days,
+        soundUri: soundUri,
+        soundTitle: soundTitle,
+        vibrate: vibrate,
+        snoozeMinutes: snoozeMinutes,
       );
 
   Map<String, dynamic> toJson() => {
@@ -191,29 +196,51 @@ class AlarmItem {
         'enabled': enabled,
         'repeatMode': repeatMode,
         'challenge': challenge,
+        'days': days,
+        'soundUri': soundUri,
+        'soundTitle': soundTitle,
+        'vibrate': vibrate,
+        'snoozeMinutes': snoozeMinutes,
       };
 
   factory AlarmItem.fromJson(Map<String, dynamic> j) => AlarmItem(
         id: (j['id'] as num).toInt(),
         hour: (j['hour'] as num).toInt(),
         minute: (j['minute'] as num).toInt(),
-        label: (j['label'] as String?) ?? 'Vardiya Alarmı',
+        label: (j['label'] as String?) ?? 'Alarm',
         enabled: (j['enabled'] as bool?) ?? true,
         repeatMode: (j['repeatMode'] as String?) ?? 'daily',
         challenge: (j['challenge'] as String?) ?? 'math',
+        days: (j['days'] as List?)?.map((e) => (e as num).toInt()).toList() ?? const [1, 2, 3, 4, 5],
+        soundUri: (j['soundUri'] as String?) ?? '',
+        soundTitle: (j['soundTitle'] as String?) ?? 'Varsayılan Alarm Sesi',
+        vibrate: (j['vibrate'] as bool?) ?? true,
+        snoozeMinutes: (j['snoozeMinutes'] as num?)?.toInt() ?? 5,
       );
 
   String get formattedTime =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
-  String get repeatLabel => switch (repeatMode) {
-        'once' => 'Tek Sefer',
-        'workdays' => 'İş Günleri (İzin Hariç)',
-        'sabah' => 'Sadece Sabah Vardiyası',
-        'aksam' => 'Sadece Akşam Vardiyası',
-        'gece' => 'Sadece Gece Vardiyası',
-        _ => 'Her Gün',
-      };
+  static const _dn = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+  String get repeatLabel {
+    if (repeatMode == 'weekdays') {
+      if (days.length == 7) return 'Her Gün';
+      if (days.length == 5 && !days.contains(6) && !days.contains(7)) return 'Hafta İçi';
+      if (days.length == 2 && days.contains(6) && days.contains(7)) return 'Hafta Sonu';
+      if (days.isEmpty) return 'Gün Seçilmedi';
+      final s = List<int>.from(days)..sort();
+      return s.map((d) => _dn[d - 1]).join(', ');
+    }
+    return switch (repeatMode) {
+      'once' => 'Tek Sefer',
+      'workdays' => 'İş Günleri',
+      'sabah' => 'Sadece Sabah',
+      'aksam' => 'Sadece Akşam',
+      'gece' => 'Sadece Gece',
+      _ => 'Her Gün',
+    };
+  }
 
   String get challengeLabel => switch (challenge) {
         'math' => 'Matematik Çöz',
@@ -270,7 +297,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     ShiftType.gece, ShiftType.gece, ShiftType.izin, ShiftType.izin,
   ];
 
-  int _selectedTab = 0; // 0: Takvim, 1: Alarm, 2: Notlar
+  int _selectedTab = 0;
   DateTime _currentMonth = DateTime(DateTime.now().year, DateTime.now().month, 1);
   DateTime _anchorDate = DateTime(2026, 12, 4);
   Map<String, String> _overrides = {};
@@ -450,6 +477,31 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   ShiftType _shiftFor(DateTime d) =>
       ShiftTypeExt.fromKey(_overrides[_dateKey(d)]) ?? _autoShift(d);
 
+  String _nextAlarmSummary(AlarmItem a) {
+    if (!a.enabled) return 'Kapalı';
+    final now = DateTime.now();
+    for (int off = 0; off <= 30; off++) {
+      final d = DateTime(now.year, now.month, now.day + off, a.hour, a.minute);
+      if (!d.isAfter(now)) continue;
+      final sk = _shiftFor(d).keyName;
+      final ok = switch (a.repeatMode) {
+        'once' || 'daily' => true,
+        'weekdays' => a.days.contains(d.weekday),
+        'workdays' => sk != 'izin',
+        'sabah' || 'aksam' || 'gece' => sk == a.repeatMode,
+        _ => true,
+      };
+      if (!ok) continue;
+      final diff = d.difference(now);
+      final hrs = diff.inHours;
+      final mins = diff.inMinutes % 60;
+      if (off == 0) return 'Bugün • $hrs sa $mins dk sonra';
+      if (off == 1) return 'Yarın ${a.formattedTime} • $hrs sa $mins dk sonra';
+      return '${d.day} ${_monthsShort[d.month - 1]} (${_weekDaysShort[d.weekday - 1]}) • ${a.formattedTime}';
+    }
+    return '30 günde eşleşme yok';
+  }
+
   void _changeMonth(int delta) => setState(
       () => _currentMonth = DateTime(_currentMonth.year, _currentMonth.month + delta, 1));
 
@@ -467,8 +519,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       useSafeArea: true,
       backgroundColor: CockpitColors.surface,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) {
         final bp = MediaQuery.of(ctx).viewPadding.bottom + 24;
         return Padding(
@@ -503,18 +554,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Widget _widgetCard(String badge, String title, String sub, IconData icon, VoidCallback onTap) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          color: CockpitColors.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: CockpitColors.border)),
+      decoration: BoxDecoration(color: CockpitColors.surfaceLight, borderRadius: BorderRadius.circular(16), border: Border.all(color: CockpitColors.border)),
       child: Row(children: [
         Container(
           width: 46,
           height: 46,
-          decoration: BoxDecoration(
-              color: CockpitColors.skyAccent.withAlpha(28),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: CockpitColors.skyAccent.withAlpha(110))),
+          decoration: BoxDecoration(color: CockpitColors.skyAccent.withAlpha(28), borderRadius: BorderRadius.circular(12), border: Border.all(color: CockpitColors.skyAccent.withAlpha(110))),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 18, color: CockpitColors.skyAccent),
             Text(badge, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: CockpitColors.skyAccent)),
@@ -548,8 +593,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       context: context,
       useSafeArea: true,
       backgroundColor: CockpitColors.surface,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) {
         final bp = MediaQuery.of(ctx).viewPadding.bottom + 24;
         return StatefulBuilder(builder: (ctx, setS) {
@@ -840,11 +884,106 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     );
   }
 
+  Future<Map<String, String>?> _pickPhoneSound(String currentUri, String currentTitle) async {
+    List<Map<String, String>> sounds = [
+      {'title': 'Varsayılan Alarm Sesi', 'uri': '', 'type': 'Sistem'}
+    ];
+    if (Platform.isAndroid) {
+      try {
+        final raw = await _alarmCh.invokeMethod<List>('getSystemSounds');
+        if (raw != null) {
+          for (final item in raw) {
+            final m = Map<String, dynamic>.from(item as Map);
+            sounds.add({
+              'title': (m['title'] ?? 'Ses').toString(),
+              'uri': (m['uri'] ?? '').toString(),
+              'type': (m['type'] ?? '').toString(),
+            });
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!mounted) return null;
+    String selUri = currentUri;
+    String selTitle = currentTitle;
+
+    final picked = await showModalBottomSheet<Map<String, String>>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      backgroundColor: CockpitColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setS) {
+        final bp = MediaQuery.of(ctx).viewPadding.bottom + 16;
+        return SizedBox(
+          height: MediaQuery.of(ctx).size.height * 0.68,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(18, 14, 18, bp),
+            child: Column(children: [
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              const SizedBox(height: 12),
+              Row(children: [
+                const Expanded(child: Text('Telefon Alarm / Zil Sesleri', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
+                ElevatedButton(
+                  onPressed: () {
+                    if (Platform.isAndroid) _alarmCh.invokeMethod('stopPreview');
+                    Navigator.pop(ctx, {'uri': selUri, 'title': selTitle});
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: CockpitColors.skyAccent, foregroundColor: CockpitColors.bg),
+                  child: const Text('Seç', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: sounds.length,
+                  itemBuilder: (_, i) {
+                    final s = sounds[i];
+                    final active = s['uri'] == selUri;
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(
+                        active ? Icons.radio_button_checked : Icons.music_note_rounded,
+                        color: active ? CockpitColors.skyAccent : CockpitColors.textMuted,
+                      ),
+                      title: Text(s['title']!, style: TextStyle(fontWeight: active ? FontWeight.bold : FontWeight.normal, color: active ? CockpitColors.skyAccent : CockpitColors.textPrimary)),
+                      subtitle: Text(s['type']!, style: const TextStyle(fontSize: 11, color: CockpitColors.textMuted)),
+                      onTap: () {
+                        setS(() {
+                          selUri = s['uri']!;
+                          selTitle = s['title']!;
+                        });
+                        if (Platform.isAndroid) {
+                          _alarmCh.invokeMethod('previewSound', {'uri': selUri});
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+
+    if (Platform.isAndroid) {
+      try { await _alarmCh.invokeMethod('stopPreview'); } catch (_) {}
+    }
+    return picked;
+  }
+
   Future<void> _openAlarmEditor({AlarmItem? existing}) async {
     TimeOfDay picked = existing != null ? TimeOfDay(hour: existing.hour, minute: existing.minute) : const TimeOfDay(hour: 7, minute: 0);
-    final labelCtrl = TextEditingController(text: existing?.label ?? 'Sabah Vardiyası Alarmı');
-    String repeatMode = existing?.repeatMode ?? 'sabah';
+    final labelCtrl = TextEditingController(text: existing?.label ?? 'Alarm');
+    String repeatMode = existing?.repeatMode ?? 'weekdays';
     String challenge = existing?.challenge ?? 'math';
+    List<int> days = List<int>.from(existing?.days ?? [1, 2, 3, 4, 5]);
+    String soundUri = existing?.soundUri ?? '';
+    String soundTitle = existing?.soundTitle ?? 'Varsayılan Alarm Sesi';
+    bool vibrate = existing?.vibrate ?? true;
+    int snoozeMin = existing?.snoozeMinutes ?? 5;
 
     await showModalBottomSheet(
       context: context,
@@ -861,9 +1000,9 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
               Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)))),
-              const SizedBox(height: 16),
-              Text(existing == null ? 'Yeni Alarm Kur' : 'Alarmı Düzenle', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 14),
+              Text(existing == null ? 'Yeni Alarm Kur' : 'Alarmı Düzenle', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
               InkWell(
                 borderRadius: BorderRadius.circular(16),
                 onTap: () async {
@@ -872,11 +1011,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 },
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(color: CockpitColors.surfaceLight, borderRadius: BorderRadius.circular(16), border: Border.all(color: CockpitColors.skyAccent.withAlpha(110))),
                   child: Column(children: [
                     Text('${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}',
-                        style: const TextStyle(fontSize: 42, fontWeight: FontWeight.bold, color: CockpitColors.skyAccent)),
+                        style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: CockpitColors.skyAccent)),
                     const Text('Saati değiştirmek için dokunun', style: TextStyle(fontSize: 12, color: CockpitColors.textMuted)),
                   ]),
                 ),
@@ -894,17 +1033,102 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text('Hangi Günlerde Çalsın?', style: TextStyle(color: CockpitColors.textMuted, fontSize: 13, fontWeight: FontWeight.w600)),
+              const Text('Normal Günler / Vardiya Modu', style: TextStyle(color: CockpitColors.textMuted, fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
+                _rChip('weekdays', 'Gün Seç', repeatMode, (v) => setS(() => repeatMode = v)),
+                _rChip('daily', 'Her Gün', repeatMode, (v) => setS(() => repeatMode = v)),
+                _rChip('once', 'Tek Sefer', repeatMode, (v) => setS(() => repeatMode = v)),
                 _rChip('sabah', 'Sadece Sabah', repeatMode, (v) => setS(() => repeatMode = v)),
                 _rChip('aksam', 'Sadece Akşam', repeatMode, (v) => setS(() => repeatMode = v)),
                 _rChip('gece', 'Sadece Gece', repeatMode, (v) => setS(() => repeatMode = v)),
                 _rChip('workdays', 'İş Günleri', repeatMode, (v) => setS(() => repeatMode = v)),
-                _rChip('daily', 'Her Gün', repeatMode, (v) => setS(() => repeatMode = v)),
-                _rChip('once', 'Tek Sefer', repeatMode, (v) => setS(() => repeatMode = v)),
               ]),
+              if (repeatMode == 'weekdays') ...[
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(7, (i) {
+                    final dayVal = i + 1;
+                    final sel = days.contains(dayVal);
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(10),
+                      onTap: () => setS(() {
+                        if (sel && days.length > 1) {
+                          days.remove(dayVal);
+                        } else if (!sel) {
+                          days.add(dayVal);
+                        }
+                      }),
+                      child: Container(
+                        width: 40,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: sel ? CockpitColors.skyAccent.withAlpha(45) : CockpitColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: sel ? CockpitColors.skyAccent : CockpitColors.border),
+                        ),
+                        child: Text(_weekDaysShort[i], style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: sel ? CockpitColors.skyAccent : CockpitColors.textMuted)),
+                      ),
+                    );
+                  }),
+                ),
+              ],
               const SizedBox(height: 14),
+              InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () async {
+                  final res = await _pickPhoneSound(soundUri, soundTitle);
+                  if (res != null) {
+                    setS(() {
+                      soundUri = res['uri'] ?? '';
+                      soundTitle = res['title'] ?? 'Varsayılan Alarm Sesi';
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: CockpitColors.surfaceLight, borderRadius: BorderRadius.circular(12), border: Border.all(color: CockpitColors.border)),
+                  child: Row(children: [
+                    const Icon(Icons.music_note_rounded, color: CockpitColors.skyAccent, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('Alarm Sesi (Telefon Sesleri)', style: TextStyle(fontSize: 11, color: CockpitColors.textMuted)),
+                        Text(soundTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                      ]),
+                    ),
+                    const Icon(Icons.chevron_right_rounded, color: CockpitColors.textMuted),
+                  ]),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: const Text('Titreşim', style: TextStyle(fontSize: 13)),
+                    value: vibrate,
+                    activeThumbColor: CockpitColors.skyAccent,
+                    onChanged: (v) => setS(() => vibrate = v),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                DropdownButton<int>(
+                  value: snoozeMin,
+                  dropdownColor: CockpitColors.surfaceLight,
+                  underline: const SizedBox(),
+                  items: const [
+                    DropdownMenuItem(value: 5, child: Text('Ertele: 5 dk', style: TextStyle(fontSize: 13))),
+                    DropdownMenuItem(value: 10, child: Text('Ertele: 10 dk', style: TextStyle(fontSize: 13))),
+                    DropdownMenuItem(value: 15, child: Text('Ertele: 15 dk', style: TextStyle(fontSize: 13))),
+                  ],
+                  onChanged: (v) { if (v != null) setS(() => snoozeMin = v); },
+                ),
+              ]),
+              const SizedBox(height: 8),
               const Text('Alarm Kapatma Seçeneği', style: TextStyle(color: CockpitColors.textMuted, fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
@@ -924,10 +1148,15 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       id: existing?.id ?? (DateTime.now().millisecondsSinceEpoch % 1000000),
                       hour: picked.hour,
                       minute: picked.minute,
-                      label: labelCtrl.text.trim().isEmpty ? 'Vardiya Alarmı' : labelCtrl.text.trim(),
+                      label: labelCtrl.text.trim().isEmpty ? 'Alarm' : labelCtrl.text.trim(),
                       enabled: true,
                       repeatMode: repeatMode,
                       challenge: challenge,
+                      days: days,
+                      soundUri: soundUri,
+                      soundTitle: soundTitle,
+                      vibrate: vibrate,
+                      snoozeMinutes: snoozeMin,
                     );
                     setState(() {
                       if (existing == null) {
@@ -996,12 +1225,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   }
 
   Future<void> _snoozeRinging() async {
+    final min = _ringingAlarm?.snoozeMinutes ?? 5;
     if (Platform.isAndroid) {
-      try { await _alarmCh.invokeMethod('snoozeRinging', {'minutes': 5}); } catch (_) {}
+      try { await _alarmCh.invokeMethod('snoozeRinging', {'minutes': min}); } catch (_) {}
     }
     setState(() => _ringingAlarm = null);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Alarm 5 dakika ertelendi.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Alarm $min dakika ertelendi.')));
     }
   }
 
@@ -1216,9 +1446,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: (isToday || holiday != null) ? FontWeight.bold : FontWeight.w500,
-                                  color: isToday
-                                      ? CockpitColors.skyAccent
-                                      : (holiday != null ? CockpitColors.holidayText : CockpitColors.textPrimary),
+                                  color: isToday ? CockpitColors.skyAccent : (holiday != null ? CockpitColors.holidayText : CockpitColors.textPrimary),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1237,11 +1465,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                                 const SizedBox(height: 2),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    holiday.shortName,
-                                    maxLines: 1,
-                                    style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: CockpitColors.holidayText),
-                                  ),
+                                  child: Text(holiday.shortName, maxLines: 1, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: CockpitColors.holidayText)),
                                 ),
                               ],
                               if (note != null && note.isNotEmpty) ...[
@@ -1270,8 +1494,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         child: Row(children: [
           const Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Vardiya Alarmları', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
-              Text('WAKE-UP & SHIFT GUARD', style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: CockpitColors.textMuted, fontWeight: FontWeight.w600)),
+              Text('Alarmlar', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold)),
+              Text('Vardiya & Günlük Alarmlar', style: TextStyle(fontSize: 11, color: CockpitColors.textMuted, fontWeight: FontWeight.w600)),
             ]),
           ),
           ElevatedButton.icon(
@@ -1304,7 +1528,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     const SizedBox(height: 12),
                     const Text('Henüz kurulu alarm yok', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 6),
-                    const Text('Vardiyanıza özel alarm kurun; uyanmak için Matematik veya Resim Bulma kilidi seçin.',
+                    const Text('Hem normal günler hem vardiya günleri için telefonunuzdaki seslerle alarm kurabilirsiniz.',
                         textAlign: TextAlign.center, style: TextStyle(color: CockpitColors.textMuted, fontSize: 13)),
                   ]),
                 ),
@@ -1326,7 +1550,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       onTap: () => _openAlarmEditor(existing: a),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
-                        child: Column(children: [
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Row(children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1351,19 +1575,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                               },
                             ),
                           ]),
+                          const SizedBox(height: 6),
+                          Text(_nextAlarmSummary(a), style: TextStyle(fontSize: 11.5, color: a.enabled ? CockpitColors.skyAccent : CockpitColors.textMuted, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
-                          Row(children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(color: CockpitColors.surfaceLight, borderRadius: BorderRadius.circular(8), border: Border.all(color: CockpitColors.border)),
-                              child: Text(a.repeatLabel, style: const TextStyle(fontSize: 11, color: CockpitColors.skyAccent, fontWeight: FontWeight.w600)),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(color: const Color(0xFFFBBF24).withAlpha(24), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFFBBF24).withAlpha(90))),
-                              child: Text(a.challengeLabel, style: const TextStyle(fontSize: 11, color: Color(0xFFFBBF24), fontWeight: FontWeight.w600)),
-                            ),
+                          Wrap(spacing: 6, runSpacing: 6, children: [
+                            _tag(a.repeatLabel, CockpitColors.skyAccent),
+                            _tag(a.challengeLabel, const Color(0xFFFBBF24)),
+                            _tag(a.soundTitle, CockpitColors.textMuted),
                           ]),
                         ]),
                       ),
@@ -1373,6 +1591,14 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ),
       ),
     ]);
+  }
+
+  Widget _tag(String txt, Color col) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(color: col.withAlpha(24), borderRadius: BorderRadius.circular(8), border: Border.all(color: col.withAlpha(80))),
+      child: Text(txt, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, color: col, fontWeight: FontWeight.w600)),
+    );
   }
 
   Widget _buildNotesPage() {
@@ -1576,7 +1802,7 @@ class _AlarmRingingScreenState extends State<_AlarmRingingScreen> {
             TextButton.icon(
               onPressed: widget.onSnooze,
               icon: const Icon(Icons.snooze_rounded),
-              label: const Text('5 Dakika Ertele'),
+              label: Text('${widget.alarm.snoozeMinutes} Dakika Ertele'),
               style: TextButton.styleFrom(foregroundColor: CockpitColors.textMuted),
             ),
           ]),
