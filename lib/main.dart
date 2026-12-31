@@ -28,6 +28,9 @@ class C {
   static const holFill = Color(0x55E11D48);
   static const holBorder = Color(0xFFFB7185);
   static const holTxt = Color(0xFFFFCDD5);
+  static const relFill = Color(0x40D97706);
+  static const relBorder = Color(0xFFF59E0B);
+  static const relTxt = Color(0xFFFDE68A);
 }
 
 enum ShiftType { sabah, aksam, gece, izin, yillikIzin, mazeretIzin, idariIzin }
@@ -118,6 +121,22 @@ class TurkeyHolidays {
     '10-28': 'Arife|Cumhuriyet Bayramı Arifesi (Yarım Gün)',
     '10-29': '29 Ekim|Cumhuriyet Bayramı',
   };
+  static const _rel = {
+    '2026-01-15': 'mk', '2026-02-02': 'bk', '2026-02-19': 'rb', '2026-03-16': 'kg',
+    '2026-06-16': 'hy', '2026-06-25': 'as', '2026-08-24': 'mv', '2026-12-10': 'uar',
+    '2027-01-04': 'mk', '2027-01-22': 'bk', '2027-02-08': 'rb', '2027-03-05': 'kg',
+    '2027-06-06': 'hy', '2027-06-15': 'as', '2027-08-13': 'mv', '2027-11-29': 'ua',
+    '2027-12-02': 'rg', '2027-12-24': 'mk',
+    '2028-01-11': 'bk', '2028-01-28': 'rb', '2028-02-22': 'kg', '2028-05-25': 'hy',
+    '2028-06-03': 'as', '2028-08-02': 'mv', '2028-11-18': 'ua', '2028-11-23': 'rg',
+    '2028-12-13': 'mk', '2028-12-30': 'bk',
+    '2029-01-16': 'rb', '2029-02-10': 'kg', '2029-05-14': 'hy', '2029-05-23': 'as',
+    '2029-07-23': 'mv', '2029-11-07': 'ua', '2029-11-08': 'rg', '2029-12-02': 'mk',
+    '2029-12-20': 'bk',
+    '2030-01-05': 'rb', '2030-01-30': 'kg', '2030-05-03': 'hy', '2030-05-12': 'as',
+    '2030-07-12': 'mv', '2030-10-28': 'ua', '2030-10-31': 'rg', '2030-11-22': 'mk',
+    '2030-12-09': 'bk', '2030-12-26': 'rb',
+  };
   static (String, String)? forDate(DateTime d) {
     final m = d.month.toString().padLeft(2, '0'), day = d.day.toString().padLeft(2, '0');
     final b = _bayram['${d.year}-$m-$day'];
@@ -141,6 +160,24 @@ class TurkeyHolidays {
     if (f == null) return null;
     final p = f.split('|');
     return (p[0], p[1]);
+  }
+  static (String, String)? religiousForDate(DateTime d) {
+    final m = d.month.toString().padLeft(2, '0'), day = d.day.toString().padLeft(2, '0');
+    final r = _rel['${d.year}-$m-$day'];
+    if (r == null) return null;
+    return switch (r) {
+      'ua' => ('Üç Aylar', 'Üç Ayların Başlangıcı (1 Receb)'),
+      'rg' => ('Regaip', 'Regaip Kandili'),
+      'uar' => ('Üç Ay/Reg', 'Üç Ayların Başlangıcı & Regaip Kandili'),
+      'mk' => ('Miraç', 'Miraç Kandili'),
+      'bk' => ('Berat', 'Berat Kandili'),
+      'rb' => ('Ramazan', 'Ramazan Ayı Başlangıcı (1 Ramazan)'),
+      'kg' => ('Kadir', 'Kadir Gecesi'),
+      'hy' => ('Hicri Yıl', 'Hicri Yılbaşı (1 Muharrem)'),
+      'as' => ('Aşure', 'Aşure Günü (10 Muharrem)'),
+      'mv' => ('Mevlid', 'Mevlid Kandili'),
+      _ => null,
+    };
   }
 }
 
@@ -516,7 +553,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           _handle(), const SizedBox(height: 16),
           const Text('Ana Ekran Widget\'ları', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
           const SizedBox(height: 14),
-          _wCard('4x6', 'Aylık Vardiya Takvimi', 'Tüm ayı ve notları görün.', Icons.calendar_view_month_rounded, () { Navigator.pop(ctx); _pinWidget('AyWidgetProvider', '4x6 Ay Widget'); }),
+          _wCard('4x3', 'Aylık Vardiya Takvimi', 'Bugün/Yarın şeridiyle tüm ayı görün.', Icons.calendar_view_month_rounded, () { Navigator.pop(ctx); _pinWidget('AyWidgetProvider', '4x3 Ay Widget'); }),
           const SizedBox(height: 10),
           _wCard('4x2', 'Haftalık Vardiya Şeridi', '7 günlük vardiya planı.', Icons.view_week_rounded, () { Navigator.pop(ctx); _pinWidget('HaftaWidgetProvider', '4x2 Hafta Widget'); }),
           const SizedBox(height: 10),
@@ -616,7 +653,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   Future<void> _onDayTap(DateTime date) async {
     final key = _dk(date), noteCtrl = TextEditingController(text: _notes[key] ?? '');
     ShiftType sel = _shiftFor(date); bool useAuto = !_overrides.containsKey(key);
-    final hol = TurkeyHolidays.forDate(date);
+    final hol = TurkeyHolidays.forDate(date), rel = TurkeyHolidays.religiousForDate(date);
 
     await showModalBottomSheet(
       context: context, useSafeArea: true, isScrollControlled: true, backgroundColor: C.surface,
@@ -639,11 +676,19 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ),
             ]),
             if (hol != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               Container(
                 width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(color: C.holFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.holBorder)),
                 child: Row(children: [const Icon(Icons.flag_rounded, size: 16, color: C.holBorder), const SizedBox(width: 8), Expanded(child: Text('Resmî Tatil: ${hol.$2}', style: const TextStyle(color: C.holTxt, fontWeight: FontWeight.bold, fontSize: 12.5)))]),
+              ),
+            ],
+            if (rel != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: C.relFill, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.relBorder)),
+                child: Row(children: [const Icon(Icons.nights_stay_rounded, size: 16, color: C.relBorder), const SizedBox(width: 8), Expanded(child: Text('Dini Gün: ${rel.$2}', style: const TextStyle(color: C.relTxt, fontWeight: FontWeight.bold, fontSize: 12.5)))]),
               ),
             ],
             const SizedBox(height: 16),
@@ -944,7 +989,10 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   Widget _buildCal() {
     final y = _month.year, m = _month.month, lead = DateTime(y, m, 1).weekday - 1, days = DateTime(y, m + 1, 0).day, wks = ((lead + days) / 7).ceil();
-    final now = DateTime.now(), ts = _shiftFor(now), tms = _shiftFor(now.add(const Duration(days: 1))), th = TurkeyHolidays.forDate(now);
+    final now = DateTime.now(), ts = _shiftFor(now), tms = _shiftFor(now.add(const Duration(days: 1)));
+    final th = TurkeyHolidays.forDate(now), tr = TurkeyHolidays.religiousForDate(now);
+    final todayExtra = th?.$1 ?? tr?.$1;
+
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 14, 8),
@@ -971,7 +1019,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: C.border)),
         child: Row(children: [
           Icon(ts.icon, size: 15, color: ts.accent), const SizedBox(width: 6),
-          Flexible(child: Text(th != null ? 'Bugün: ${ts.label} (${th.$1})' : 'Bugün: ${ts.label}', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ts.accent))),
+          Flexible(child: Text(todayExtra != null ? 'Bugün: ${ts.label} ($todayExtra)' : 'Bugün: ${ts.label}', overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ts.accent))),
           Container(margin: const EdgeInsets.symmetric(horizontal: 10), width: 1, height: 12, color: C.border),
           Text('Yarın: ${tms.shortLabel}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tms.accent.withAlpha(220))),
           const SizedBox(width: 6), Icon(tms.icon, size: 14, color: tms.accent.withAlpha(220)),
@@ -998,18 +1046,21 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: List.generate(7, (c) {
               final dn = w * 7 + c - lead + 1;
               if (dn < 1 || dn > days) return const Expanded(child: SizedBox());
-              final date = DateTime(y, m, dn), s = _shiftFor(date), note = _notes[_dk(date)], hol = TurkeyHolidays.forDate(date);
+              final date = DateTime(y, m, dn), s = _shiftFor(date), note = _notes[_dk(date)];
+              final hol = TurkeyHolidays.forDate(date), rel = TurkeyHolidays.religiousForDate(date);
               final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
               BoxDecoration? dec;
               if (s.isSpecialLeave) { dec = BoxDecoration(color: s.cellFill, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? C.sky : s.accent.withAlpha(190), width: isToday ? 1.5 : 1)); }
               else if (hol != null) { dec = BoxDecoration(color: C.holFill, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? C.sky : C.holBorder.withAlpha(190), width: isToday ? 1.5 : 1)); }
+              else if (rel != null) { dec = BoxDecoration(color: C.relFill, borderRadius: BorderRadius.circular(10), border: Border.all(color: isToday ? C.sky : C.relBorder.withAlpha(190), width: isToday ? 1.5 : 1)); }
               else if (isToday) { dec = BoxDecoration(color: C.sky.withAlpha(22), borderRadius: BorderRadius.circular(10), border: Border.all(color: C.sky.withAlpha(160))); }
+              final numCol = isToday ? C.sky : (s.isSpecialLeave ? s.accent : (hol != null ? C.holTxt : (rel != null ? C.relTxt : C.txt)));
               return Expanded(child: InkWell(
                 borderRadius: BorderRadius.circular(10), onTap: () => _onDayTap(date),
                 child: Container(
                   margin: const EdgeInsets.all(1), padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 3), decoration: dec,
                   child: Column(children: [
-                    Text('$dn', style: TextStyle(fontSize: 13, fontWeight: (isToday || hol != null || s.isSpecialLeave) ? FontWeight.bold : FontWeight.w500, color: isToday ? C.sky : (s.isSpecialLeave ? s.accent : (hol != null ? C.holTxt : C.txt)))),
+                    Text('$dn', style: TextStyle(fontSize: 13, fontWeight: (isToday || hol != null || rel != null || s.isSpecialLeave) ? FontWeight.bold : FontWeight.w500, color: numCol)),
                     const SizedBox(height: 3),
                     Container(
                       width: double.infinity, padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2.5),
@@ -1017,7 +1068,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(s.shortLabel, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: s.accent)))),
                     ),
                     if (hol != null) ...[const SizedBox(height: 2), FittedBox(fit: BoxFit.scaleDown, child: Text(hol.$1, maxLines: 1, style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, color: C.holTxt)))],
-                    if (note != null && note.isNotEmpty) ...[const SizedBox(height: 2), Flexible(child: Text('• $note', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w500)))],
+                    if (rel != null) ...[const SizedBox(height: 2), FittedBox(fit: BoxFit.scaleDown, child: Text('☪ ${rel.$1}', maxLines: 1, style: const TextStyle(fontSize: 8, fontWeight: FontWeight.w700, color: C.relTxt)))],
+                    if (note != null && note.isNotEmpty) ...[const SizedBox(height: 1.5), Flexible(child: Text('• $note', maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w500)))],
                   ]),
                 ),
               ));
