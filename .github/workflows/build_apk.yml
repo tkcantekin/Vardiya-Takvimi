@@ -98,54 +98,60 @@ jobs:
           </shape>
           EOF
 
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_yillik.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#2634D399" />
+              <stroke android:width="0.8dp" android:color="#8034D399" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_mazeret.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#26A78BFA" />
+              <stroke android:width="0.8dp" android:color="#80A78BFA" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > android/app/src/main/res/drawable/widget_pill_idari.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#26F472B6" />
+              <stroke android:width="0.8dp" android:color="#80F472B6" />
+              <corners android:radius="6dp" />
+          </shape>
+          EOF
+
           cat << 'EOF' > android/app/src/main/res/xml/widget_bugun_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/bugun_widget"
-              android:minWidth="110dp"
-              android:minHeight="110dp"
-              android:targetCellWidth="2"
-              android:targetCellHeight="2"
-              android:resizeMode="horizontal|vertical"
-              android:updatePeriodMillis="1800000"
-              android:widgetCategory="home_screen" />
+              android:initialLayout="@layout/bugun_widget" android:minWidth="110dp" android:minHeight="110dp"
+              android:targetCellWidth="2" android:targetCellHeight="2" android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" />
           EOF
 
           cat << 'EOF' > android/app/src/main/res/xml/widget_hafta_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/hafta_widget"
-              android:minWidth="250dp"
-              android:minHeight="110dp"
-              android:targetCellWidth="4"
-              android:targetCellHeight="2"
-              android:resizeMode="horizontal|vertical"
-              android:updatePeriodMillis="1800000"
-              android:widgetCategory="home_screen" />
+              android:initialLayout="@layout/hafta_widget" android:minWidth="250dp" android:minHeight="110dp"
+              android:targetCellWidth="4" android:targetCellHeight="2" android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" />
           EOF
 
           cat << 'EOF' > android/app/src/main/res/xml/widget_ay_info.xml
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:initialLayout="@layout/ay_widget"
-              android:minWidth="250dp"
-              android:minHeight="390dp"
-              android:targetCellWidth="4"
-              android:targetCellHeight="6"
-              android:resizeMode="horizontal|vertical"
-              android:updatePeriodMillis="1800000"
-              android:widgetCategory="home_screen" />
+              android:initialLayout="@layout/ay_widget" android:minWidth="250dp" android:minHeight="390dp"
+              android:targetCellWidth="4" android:targetCellHeight="6" android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000" android:widgetCategory="home_screen" />
           EOF
 
           cat << 'EOF' > android/app/src/main/res/layout/bugun_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:orientation="vertical"
-              android:padding="12dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="12dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                   <TextView android:id="@+id/tv_date" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="31 Ara" android:textColor="#94A3B8" android:textSize="11sp" android:textStyle="bold" />
                   <TextView android:id="@+id/tv_code" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="AM OPS" android:textColor="#38BDF8" android:textSize="9.5sp" android:textStyle="bold" />
@@ -162,13 +168,7 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/hafta_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:orientation="vertical"
-              android:padding="10dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="10dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="2dp" android:paddingRight="2dp">
                   <TextView android:id="@+id/tv_week_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="Bu Hafta" android:textColor="#F1F5F9" android:textSize="12sp" android:textStyle="bold" />
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="WEEKLY ROSTER" android:textColor="#38BDF8" android:textSize="9.5sp" android:textStyle="bold" />
@@ -179,18 +179,7 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/widget_week_cell.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/cell_root"
-              android:layout_width="0dp"
-              android:layout_height="match_parent"
-              android:layout_margin="1.5dp"
-              android:layout_weight="1"
-              android:gravity="center"
-              android:orientation="vertical"
-              android:paddingLeft="1dp"
-              android:paddingTop="4dp"
-              android:paddingRight="1dp"
-              android:paddingBottom="4dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cell_root" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="1.5dp" android:layout_weight="1" android:gravity="center" android:orientation="vertical" android:paddingLeft="1dp" android:paddingTop="4dp" android:paddingRight="1dp" android:paddingBottom="4dp">
               <TextView android:id="@+id/tv_weekday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pzt" android:textColor="#94A3B8" android:textSize="10sp" android:textStyle="bold" />
               <TextView android:id="@+id/tv_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="28" android:textColor="#F1F5F9" android:textSize="13sp" android:textStyle="bold" />
               <TextView android:id="@+id/tv_shift" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:background="@drawable/widget_pill_sabah" android:gravity="center" android:maxLines="1" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="Sabah" android:textColor="#FBBF24" android:textSize="8.5sp" android:textStyle="bold" />
@@ -200,13 +189,7 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/ay_widget.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:orientation="vertical"
-              android:padding="10dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="10dp">
               <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="4dp" android:paddingRight="4dp" android:paddingBottom="6dp">
                   <TextView android:id="@+id/tv_month_title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:text="Aralık 2026" android:textColor="#F1F5F9" android:textSize="15sp" android:textStyle="bold" />
                   <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FLIGHT OPS" android:textColor="#38BDF8" android:textSize="10sp" android:textStyle="bold" />
@@ -232,18 +215,7 @@ jobs:
 
           cat << 'EOF' > android/app/src/main/res/layout/widget_month_cell.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/cell_root"
-              android:layout_width="0dp"
-              android:layout_height="match_parent"
-              android:layout_margin="1dp"
-              android:layout_weight="1"
-              android:gravity="center_horizontal"
-              android:orientation="vertical"
-              android:paddingLeft="0.5dp"
-              android:paddingTop="2dp"
-              android:paddingRight="0.5dp"
-              android:paddingBottom="2dp">
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/cell_root" android:layout_width="0dp" android:layout_height="match_parent" android:layout_margin="1dp" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical" android:paddingLeft="0.5dp" android:paddingTop="2dp" android:paddingRight="0.5dp" android:paddingBottom="2dp">
               <TextView android:id="@+id/tv_day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:textColor="#F1F5F9" android:textSize="11sp" android:textStyle="bold" />
               <TextView android:id="@+id/tv_shift" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:background="@drawable/widget_pill_sabah" android:gravity="center" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="Sabah" android:textColor="#FBBF24" android:textSize="7.5sp" android:textStyle="bold" />
               <TextView android:id="@+id/tv_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:gravity="center" android:maxLines="1" android:text="" android:textColor="#F1F5F9" android:textSize="7.5sp" android:visibility="gone" />
@@ -271,6 +243,9 @@ jobs:
                   "aksam" -> ShiftMeta("aksam", "Akşam", "PM OPS", "16:00 - 00:00", 0xFFFB923C.toInt(), R.drawable.widget_pill_aksam)
                   "gece" -> ShiftMeta("gece", "Gece", "NIGHT OPS", "00:00 - 08:00", 0xFF60A5FA.toInt(), R.drawable.widget_pill_gece)
                   "izin" -> ShiftMeta("izin", "İzin", "OFF DUTY", "Dinlenme / İstirahat", 0xFF2DD4BF.toInt(), R.drawable.widget_pill_izin)
+                  "yillikIzin" -> ShiftMeta("yillikIzin", "Yıllık", "ANNUAL LEAVE", "Yıllık İzin", 0xFF34D399.toInt(), R.drawable.widget_pill_yillik)
+                  "mazeretIzin" -> ShiftMeta("mazeretIzin", "Mazeret", "EXCUSE LEAVE", "Mazeret İzni", 0xFFA78BFA.toInt(), R.drawable.widget_pill_mazeret)
+                  "idariIzin" -> ShiftMeta("idariIzin", "İdari", "ADMIN LEAVE", "İdari İzin", 0xFFF472B6.toInt(), R.drawable.widget_pill_idari)
                   else -> ShiftMeta("sabah", "Sabah", "AM OPS", "08:00 - 16:00", 0xFFFBBF24.toInt(), R.drawable.widget_pill_sabah)
               }
 
@@ -296,7 +271,7 @@ jobs:
 
               fun shiftForDate(y: Int, m: Int, d: Int, anchor: Triple<Int, Int, Int>, overrides: JSONObject): ShiftMeta {
                   val ov = overrides.optString(dateKey(y, m, d), "")
-                  if (ov in arrayOf("sabah", "aksam", "gece", "izin")) return metaForKey(ov)
+                  if (ov in arrayOf("sabah", "aksam", "gece", "izin", "yillikIzin", "mazeretIzin", "idariIzin")) return metaForKey(ov)
                   val t = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { clear(); set(y, m - 1, d) }
                   val a = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { clear(); set(anchor.first, anchor.second - 1, anchor.third) }
                   val diff = ((t.timeInMillis - a.timeInMillis) / 86_400_000L).toInt()
@@ -537,9 +512,7 @@ jobs:
                   val h = a.optInt("hour", 7); val min = a.optInt("minute", 0); val mode = a.optString("repeatMode", "daily")
                   val daysArr = a.optJSONArray("days")
                   val daysSet = mutableSetOf<Int>()
-                  if (daysArr != null) {
-                      for (i in 0 until daysArr.length()) daysSet.add(daysArr.optInt(i))
-                  }
+                  if (daysArr != null) { for (i in 0 until daysArr.length()) daysSet.add(daysArr.optInt(i)) }
                   if (daysSet.isEmpty()) daysSet.addAll(listOf(1, 2, 3, 4, 5))
 
                   val now = System.currentTimeMillis()
@@ -554,7 +527,7 @@ jobs:
                       val ok = when (mode) {
                           "once", "daily" -> true
                           "weekdays" -> weekday1 in daysSet
-                          "workdays" -> sk != "izin"
+                          "workdays" -> sk !in arrayOf("izin", "yillikIzin", "mazeretIzin", "idariIzin")
                           "sabah", "aksam", "gece" -> sk == mode
                           else -> true
                       }
@@ -670,14 +643,10 @@ jobs:
                   }
                   val fsi = PendingIntent.getActivity(this, 9999, li, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                   val notif = NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                      .setContentTitle(label)
-                      .setContentText("Alarmı kapatmak için dokunun")
-                      .setPriority(NotificationCompat.PRIORITY_MAX)
-                      .setCategory(NotificationCompat.CATEGORY_ALARM)
-                      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                      .setOngoing(true).setAutoCancel(false).setContentIntent(fsi).setFullScreenIntent(fsi, true)
-                      .build()
+                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle(label)
+                      .setContentText("Alarmı kapatmak için dokunun").setPriority(NotificationCompat.PRIORITY_MAX)
+                      .setCategory(NotificationCompat.CATEGORY_ALARM).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                      .setOngoing(true).setAutoCancel(false).setContentIntent(fsi).setFullScreenIntent(fsi, true).build()
 
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                   else startForeground(NOTIF_ID, notif)
@@ -764,23 +733,15 @@ jobs:
               private var alarmCh: MethodChannel? = null
               private var previewPlayer: MediaPlayer? = null
 
-              override fun onCreate(savedInstanceState: Bundle?) {
-                  super.onCreate(savedInstanceState)
-                  applyLockFlags(intent)
-              }
+              override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); applyLockFlags(intent) }
 
               override fun onNewIntent(intent: Intent) {
-                  super.onNewIntent(intent)
-                  setIntent(intent)
-                  applyLockFlags(intent)
+                  super.onNewIntent(intent); setIntent(intent); applyLockFlags(intent)
                   val r = intent.getStringExtra("ringing_alarm_json") ?: ShiftAlarmService.activeAlarmJson
                   if (!r.isNullOrEmpty()) alarmCh?.invokeMethod("onAlarmRinging", r)
               }
 
-              override fun onDestroy() {
-                  stopPreviewPlayer()
-                  super.onDestroy()
-              }
+              override fun onDestroy() { stopPreviewPlayer(); super.onDestroy() }
 
               private fun stopPreviewPlayer() {
                   try { previewPlayer?.stop() } catch (_: Exception) {}
@@ -796,13 +757,10 @@ jobs:
               }
 
               private fun collectSystemSounds(): List<Map<String, String>> {
-                  val out = mutableListOf<Map<String, String>>()
-                  val seen = mutableSetOf<String>()
+                  val out = mutableListOf<Map<String, String>>(); val seen = mutableSetOf<String>()
                   fun addType(type: Int, label: String) {
                       try {
-                          val rm = RingtoneManager(this)
-                          rm.setType(type)
-                          val c = rm.cursor
+                          val rm = RingtoneManager(this); rm.setType(type); val c = rm.cursor
                           while (c != null && c.moveToNext()) {
                               val title = c.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
                               val uri = rm.getRingtoneUri(c.position)?.toString() ?: continue
@@ -821,21 +779,13 @@ jobs:
                   alarmCh = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.vardiya.takvim.vardiya_takvimi/alarm")
                   alarmCh?.setMethodCallHandler { call, result ->
                       when (call.method) {
-                          "syncAlarms" -> {
-                              ShiftAlarmScheduler.saveAlarmsJson(this, call.argument<String>("alarmsJson") ?: "[]")
-                              ShiftAlarmScheduler.rescheduleAll(this)
-                              result.success(true)
-                          }
+                          "syncAlarms" -> { ShiftAlarmScheduler.saveAlarmsJson(this, call.argument<String>("alarmsJson") ?: "[]"); ShiftAlarmScheduler.rescheduleAll(this); result.success(true) }
                           "getAlarmsJson" -> result.success(ShiftAlarmScheduler.getAlarmsJson(this))
-                          "getRingingAlarm" -> {
-                              val a = ShiftAlarmService.activeAlarmJson ?: getSharedPreferences(ShiftAlarmScheduler.PREFS, Context.MODE_PRIVATE).getString(ShiftAlarmScheduler.KEY_RINGING, null)
-                              result.success(a)
-                          }
+                          "getRingingAlarm" -> result.success(ShiftAlarmService.activeAlarmJson ?: getSharedPreferences(ShiftAlarmScheduler.PREFS, Context.MODE_PRIVATE).getString(ShiftAlarmScheduler.KEY_RINGING, null))
                           "stopRinging" -> {
                               stopService(Intent(this, ShiftAlarmService::class.java))
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) { setShowWhenLocked(false); setTurnScreenOn(false) }
-                              window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                              result.success(true)
+                              window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); result.success(true)
                           }
                           "snoozeRinging" -> {
                               val min = call.argument<Int>("minutes") ?: 5
@@ -853,8 +803,8 @@ jobs:
                           "getSystemSounds" -> result.success(collectSystemSounds())
                           "previewSound" -> {
                               stopPreviewPlayer()
-                              val uriStr = call.argument<String>("uri") ?: ""
-                              val uri = if (uriStr.isNotBlank()) Uri.parse(uriStr) else (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE))
+                              val u = call.argument<String>("uri") ?: ""
+                              val uri = if (u.isNotBlank()) Uri.parse(u) else (RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE))
                               try {
                                   previewPlayer = MediaPlayer().apply {
                                       setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
@@ -863,10 +813,7 @@ jobs:
                               } catch (_: Exception) {}
                               result.success(true)
                           }
-                          "stopPreview" -> {
-                              stopPreviewPlayer()
-                              result.success(true)
-                          }
+                          "stopPreview" -> { stopPreviewPlayer(); result.success(true) }
                           "checkPermissions" -> {
                               val n = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED else true
                               val am = getSystemService(Context.ALARM_SERVICE) as AlarmManager
